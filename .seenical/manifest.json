@@ -57,6 +57,8 @@
         { "id": "seenical.site.domain.check", "min_version": 1 },
         { "id": "seenical.site.domains.list", "min_version": 1 },
         { "id": "seenical.site.domain.create", "min_version": 1 },
+        { "id": "seenical.site.domain.remove", "min_version": 1 },
+        { "id": "seenical.site.domain.set_primary", "min_version": 1 },
         { "id": "seenical.console.navigate", "min_version": 1 }
       ],
       "scopes": [

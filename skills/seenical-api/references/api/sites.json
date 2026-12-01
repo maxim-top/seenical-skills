@@ -75,7 +75,7 @@
       "tool_id": "seenical.site.domain.get", "version": 1,
       "function_name": "seenical_site_domain_get", "title": "查看网站域名状态",
       "description": "Read the current custom-domain configuration and verification state. Use this when the user asks whether the domain is ready.", "risk": "read",
-      "parameters": {"type": "object", "properties": {"site_id": {"type": "string", "description": "Existing site ID."}}, "required": ["site_id"], "additionalProperties": false},
+      "parameters": {"type": "object", "properties": {"site_id": {"type": "string", "description": "Existing site ID."}, "domain_id": {"type": "string", "description": "Domain ID; required for sites with multiple domains."}}, "required": ["site_id"], "additionalProperties": false},
       "request": {"method": "GET", "path": "/app/grow_ai/get_site_custom_domain_info", "arguments": "query"},
       "result_fields": ["site_id", "domain_id", "domain_name", "scope", "state", "cname", "cname_ready", "cdn_status", "task_status"]
     },
@@ -83,7 +83,7 @@
       "tool_id": "seenical.site.domain.check", "version": 1,
       "function_name": "seenical_site_domain_check", "title": "检查网站 CNAME",
       "description": "Actively verify one site's custom-domain CNAME only when the user requests verification. For current status use seenical.site.domain.get. When DNS is ready, this updates site state and starts CDN configuration, so user confirmation is required.", "risk": "write",
-      "parameters": {"type": "object", "properties": {"site_id": {"type": "string", "description": "Existing site ID."}}, "required": ["site_id"], "additionalProperties": false},
+      "parameters": {"type": "object", "properties": {"site_id": {"type": "string", "description": "Existing site ID."}, "domain_id": {"type": "string", "description": "Domain ID; required for sites with multiple domains."}}, "required": ["site_id"], "additionalProperties": false},
       "request": {"method": "GET", "path": "/app/grow_ai/site_custom_domain_check_cname", "arguments": "query"},
       "result_fields": ["site_id", "domain_id", "domain_name", "scope", "state", "cname", "cname_ready", "cdn_status", "task_status"]
     },
@@ -93,19 +93,88 @@
       "description": "List custom domains configured for the current App.", "risk": "read",
       "parameters": {"type": "object", "properties": {}, "additionalProperties": false},
       "request": {"method": "GET", "path": "/app/grow_ai/get_site_custom_domain_info_list", "arguments": "query"},
-      "result_fields": ["list", "total"]
+      "result_fields": ["list", "total", "max_domain_num"]
     },
     {
       "tool_id": "seenical.site.domain.create", "version": 1,
       "function_name": "seenical_site_domain_create", "title": "创建自定义域名",
-      "description": "Create or replace the custom-domain record for one site. Replacing it removes the previous CDN configuration; DNS changes remain the user's responsibility.", "risk": "destructive",
+      "description": "Add a custom domain without replacing other domains, or update the acceleration region of the same domain. Each added domain consumes one App-wide domain slot. DNS changes remain the user's responsibility.", "risk": "destructive",
       "parameters": {"type": "object", "properties": {
         "site_id": {"type": "string", "description": "Existing site ID."},
         "domain_name": {"type": "string", "description": "Public DNS hostname without protocol or path."},
+        "domain_id": {"type": "string", "description": "Existing domain ID when updating its region; prevents recreating a removed binding."},
         "scope": {"type": "string", "enum": ["global", "domestic", "overseas"], "description": "Optional CDN scope; defaults to global."}
       }, "required": ["site_id", "domain_name"], "additionalProperties": false},
       "request": {"method": "POST", "path": "/app/grow_ai/create_custom_domain", "arguments": "body"},
       "result_fields": ["site_id", "domain_id", "domain_name", "scope", "state", "status", "cname", "verify_key", "verify_code", "root_domain"]
+    },
+    {
+      "tool_id": "seenical.site.domain.remove",
+      "version": 1,
+      "function_name": "seenical_site_domain_remove",
+      "title": "移除自定义域名",
+      "description": "Remove one domain and its CDN configuration. Other domains remain available. Set another ready domain as Primary before removing the current Primary. The user must remove their own DNS record.",
+      "risk": "destructive",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "site_id": {
+            "type": "string"
+          },
+          "domain_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "site_id",
+          "domain_id"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/app/grow_ai/remove_custom_domain",
+        "arguments": "body"
+      },
+      "result_fields": [
+        "success",
+        "site_id",
+        "domain_id"
+      ]
+    },
+    {
+      "tool_id": "seenical.site.domain.set_primary",
+      "version": 1,
+      "function_name": "seenical_site_domain_set_primary",
+      "title": "设置主域名",
+      "description": "Use one ready custom domain as the default site URL. Other domains keep working. Does not redirect visitors or change the SEO canonical URL.",
+      "risk": "write",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "site_id": {
+            "type": "string"
+          },
+          "domain_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "site_id",
+          "domain_id"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/app/grow_ai/set_primary_custom_domain",
+        "arguments": "body"
+      },
+      "result_fields": [
+        "success",
+        "site_id",
+        "domain_id"
+      ]
     }
   ]
 }
