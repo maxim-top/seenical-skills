@@ -69,6 +69,20 @@ If neither mode is available, explain which environment variables or host
 runtime are missing and stop before execution. Do not use an endpoint or field
 that is absent from the selected Tool contract.
 
+## Choosing a tool
+
+Use a read-only tool when the user asks to inspect progress or status. For crawl
+progress use `seenical.knowledge.tasks.list`; for domain verification status
+use `seenical.site.domain.get`. Continuing a task or starting CNAME verification
+requires a request for that action.
+
+When asked to read a website, summarize it or extract article titles, use a
+tool that reads the webpage without adding it to a knowledge base. If none is
+available, explain that limitation and ask the user to paste the relevant text.
+Use `seenical.knowledge.source.add` only when the user explicitly asks to add
+the website to a knowledge base. Choosing the site or asking to append the
+resulting titles to a LOOP authorizes only those steps.
+
 ## Workflow
 
 1. Query the current resource first. Never guess an Agent, plugin, knowledge

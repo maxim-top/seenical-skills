@@ -26,7 +26,7 @@
     {
       "tool_id": "seenical.knowledge.tasks.list", "version": 1,
       "function_name": "seenical_knowledge_tasks_list", "title": "查看知识库任务",
-      "description": "List ingestion and processing tasks for one knowledge base.",
+      "description": "Read crawl and indexing progress for one knowledge base. Use this for status questions.",
       "risk": "read",
       "parameters": {"type": "object", "properties": {
         "embedding_name": {"type": "string", "description": "Existing knowledge-base name."}
@@ -77,7 +77,7 @@
     {
       "tool_id": "seenical.knowledge.source.add", "version": 1,
       "function_name": "seenical_knowledge_source_add", "title": "添加公开知识来源",
-      "description": "Add a public URL or website to a knowledge base. type=url requires url; type=site requires url or at least one item in urls. Local files are not supported by this runtime.",
+      "description": "Save a public webpage or site as a knowledge-base source only when the user explicitly requests adding it to a knowledge base. For one-time reading, summarization or title extraction, use a read-only webpage tool if available; otherwise explain the limitation. type=url requires url; type=site requires url or at least one item in urls. Local files are not supported by this runtime.",
       "risk": "write",
       "parameters": {"type": "object", "properties": {
         "embedding_name": {"type": "string", "description": "Target knowledge-base name."},
@@ -96,7 +96,7 @@
     {
       "tool_id": "seenical.knowledge.task.continue", "version": 1,
       "function_name": "seenical_knowledge_task_continue", "title": "继续知识库任务",
-      "description": "Continue one stopped or incomplete knowledge ingestion task after reading its current status.",
+      "description": "Resume one stopped or incomplete knowledge ingestion task only when the user asks to continue it. Read its status first; for progress alone use seenical.knowledge.tasks.list.",
       "risk": "execute",
       "parameters": {"type": "object", "properties": {
         "embedding_name": {"type": "string", "description": "Knowledge-base name."},

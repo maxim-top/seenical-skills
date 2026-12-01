@@ -56,7 +56,7 @@
     {
       "tool_id": "seenical.plan.update", "version": 1,
       "function_name": "seenical_plan_update", "title": "修改LOOP",
-      "description": "Partially update a plan. Send task_id and only user-requested fields; omitted fields and pause state remain unchanged. To add or remove article titles, first read the current plan, then replace keywords with the complete newline-separated title pool. Never store a requested title in name, prompt or article_prompt.", "risk": "write",
+      "description": "Partially update a plan. Send task_id and only user-requested fields; omitted fields and pause state remain unchanged. For title suggestions, reply in chat. Update the title pool only when the user asks to change it. To add or remove article titles, first read the current plan, then replace keywords with the complete newline-separated title pool. Never store a requested title in name, prompt or article_prompt.", "risk": "write",
       "parameters": {"type": "object", "properties": {
         "task_id": {"$ref": "#/definitions/task_id"},
         "name": {"type": "string", "description": "Plan name, 1-200 characters."},

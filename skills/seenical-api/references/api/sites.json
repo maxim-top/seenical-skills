@@ -74,7 +74,7 @@
     {
       "tool_id": "seenical.site.domain.get", "version": 1,
       "function_name": "seenical_site_domain_get", "title": "查看网站域名状态",
-      "description": "Read custom-domain configuration and verification state for one site.", "risk": "read",
+      "description": "Read the current custom-domain configuration and verification state. Use this when the user asks whether the domain is ready.", "risk": "read",
       "parameters": {"type": "object", "properties": {"site_id": {"type": "string", "description": "Existing site ID."}}, "required": ["site_id"], "additionalProperties": false},
       "request": {"method": "GET", "path": "/app/grow_ai/get_site_custom_domain_info", "arguments": "query"},
       "result_fields": ["site_id", "domain_id", "domain_name", "scope", "state", "cname", "cname_ready", "cdn_status", "task_status"]
@@ -82,7 +82,7 @@
     {
       "tool_id": "seenical.site.domain.check", "version": 1,
       "function_name": "seenical_site_domain_check", "title": "检查网站 CNAME",
-      "description": "Check one site's custom-domain CNAME. When DNS is ready, this updates site state and starts CDN configuration, so user confirmation is required.", "risk": "write",
+      "description": "Actively verify one site's custom-domain CNAME only when the user requests verification. For current status use seenical.site.domain.get. When DNS is ready, this updates site state and starts CDN configuration, so user confirmation is required.", "risk": "write",
       "parameters": {"type": "object", "properties": {"site_id": {"type": "string", "description": "Existing site ID."}}, "required": ["site_id"], "additionalProperties": false},
       "request": {"method": "GET", "path": "/app/grow_ai/site_custom_domain_check_cname", "arguments": "query"},
       "result_fields": ["site_id", "domain_id", "domain_name", "scope", "state", "cname", "cname_ready", "cdn_status", "task_status"]
