@@ -6,9 +6,9 @@
 
 | 本次需要 | 可用入口 | 缺少时 |
 | --- | --- | --- |
-| 查本体、用本地资料写稿 | 当前站点仓库或用户指定的原文 | 有资料就能写本地草稿，无需账号、会话写作包或 LOOP |
-| 查询授权站点或部署结果 | 宿主的 `seenical.site.list`，或 `seenical-api` | 从 Seenical 技能中心下载并安装 API 技能，按包内说明配置鉴权。已明确仓库时仍可在本地工作 |
-| 获取会话和关联知识库原文 | 该会话的写作技能 | 在技能中心下载对应会话的写作包。用户也可直接指定本地资料 |
+| 查本体、用本地资料写稿 | 当前站点仓库或用户指定的原文 | 有资料就能写本地草稿，无需账号或 LOOP |
+| 查询授权站点或部署结果 | 本包的 `--list-sites` 或宿主的 `seenical.site.list` | 按包内说明配置鉴权。已明确仓库时仍可在本地工作 |
+| 获取会话和关联知识库原文 | 本包的资料脚本 | 核对会话和 App，按资料准备说明操作，或使用用户指定的本地资料 |
 | 同步仓库或发布 | 当前用户已授权的 GitHub 客户端 | 缺少写权限时保留本地成果。托管站点可请管理员在站点设置中邀请该 GitHub 用户，接受邀请后复核权限 |
 
 只检查配置是否可用，不输出环境变量值、凭据文件或完整接口响应。API 技能与会话写作包各自读取配置，不复制凭据。Seenical API Token 不能用于 GitHub，能读取公开仓库也不代表有写权限。
@@ -16,18 +16,20 @@
 ## 定位本次工作
 
 - 已打开明确的站点仓库时，先核对仓库根、去掉凭据的远端所有者和仓库名、当前分支、工作区与暂存区。纯本地查询、写作和本体维护可离线完成。区分本地草稿、已提交内容和经核实的线上版本。
-- 优先用宿主的 `seenical.site.list`（无参数）。否则按 `seenical-api` 包内的 `SKILL.md` 和 `references/api/sites.json` 查询。Console 下载包可用自带的请求脚本，源码安装时按说明检查 `SEENICAL_API_BASE`、`SEENICAL_APP_ID`、`SEENICAL_ADMIN_TOKEN`。直接请求时先核实业务码为 200，再从 `data.list` 取必要字段。站点列表为空或鉴权失败时，不自动换 App 或建站。
+- 查询站点或部署结果时，在本包根目录执行 `python3 scripts/prepare-materials.py --list-sites`，只读查询当前 App，不下载资料。也可用已核实属于同一 App 的宿主工具 `seenical.site.list`（无参数）。站点列表为空或鉴权失败时，不自动换 App 或建站。
 - 本地 API Token 失效时，请用户在「技能中心 → 鉴权」为同一 App 生成新 Token，并在本机更新实际生效的 `SEENICAL_ADMIN_TOKEN`。运行时环境变量优先，否则更新对应下载包根目录的 `.env`。网页生成不会自动更新本机。不要在聊天中索取 Token。用户确认更新后重试原查询，不重复发布或自动刷新资料。
-- 会话写作包仅提供资料时（如 `output-config.json` 的 `targets` 为空），仍按下方说明准备资料。若用户另行指定站点，独立核实目标后按本技能的[同步与发布](publishing.md)维护目录和发布，不运行写作包的 `update-navigation.py --check-target`，无需绑定 LOOP。未明确发布目标时保留本地稿。
-- 使用会话写作包的发布目标时，`references/output-config.json` 仅是下载时的快照。将所选目标的 `site_id`、`repository` 与当前 App 的站点列表及项目远端核对。比对发布方式时，将旧站的 `commit_type: commit` 视为 `branch`，不改写站点配置。唯一匹配且符合用户意图时直接复用。多个目标仅询问有歧义的选项，目标不可用或配置冲突时暂停该目标的发布，不能当作未绑定处理。
+- 先读取本包 `references/output-config.json`。若 `targets` 为空，可按用户明确指定的站点和仓库核实目标。用户指定站点名称时，用站点列表中的 `name` 匹配，再核对 `site_id` 和仓库；重名时请用户选择。直接按[同步与发布](publishing.md)管理目录，无需绑定 LOOP，不运行依赖目标配置的 `update-navigation.py`。未明确发布目标时保留本地稿。
+- 使用包内发布目标时，将所选目标的 `site_id`、`repository` 与当前 App 的站点列表及项目远端核对。比对发布方式时，将旧站的 `commit_type: commit` 视为 `branch`，不改写站点配置。唯一匹配且符合用户意图时直接复用。多个目标仅询问有歧义的选项，目标不可用（`available: false`）或配置冲突时暂停该目标的发布，核实 Console 设置并重新下载，不能当作未绑定处理。
 - 用 `site_id` 与 `github_url` 对应目标，核对 `github_base_branch`、`github_base_dir`、`language`、`site_ready_languages`、`commit_type` 和站点网址。核实 GitHub 默认分支、实际工作流及权限。缺字段不猜，尤其不要默认分支叫 main。身份、仓库或语言有多个合理候选时，只请用户选择有歧义的一项。
 - 需要新工作副本时，使用已授权的 Git 客户端按核实的仓库和分支克隆到空目录。已有副本先复用，更新按[同步与发布](publishing.md)处理。不要把技能源码仓库、模板仓库或资料仓库当作目标站点。
 - 从站点项目根读取 `seenical.json`、实际使用的 `site-layout.json`（若有）、`LANGS.md`、`book.json` 与目标语言的 `SUMMARY.md`。核对 `languages[语言].source_dir` 和 `public_path`。例如 `zh-hans/qa/limits.md` 在简中为默认语言时通常发布为 `/qa/limits.html`。本体在站点项目根的 `_ontology/`，全语言共享。路径以模板和构建结果为准，不能按浏览器路径反推覆盖源码。旧模板或语言未就绪时保留现状，说明需要的站点设置或升级，不自行改写模板。
 
+站点仓库、技能安装目录和资料工作区分别使用。资料与文章共用仓库时使用不重叠的目录。按 `site_root` 确定语言根目录，`article_dir`、`navigation_dir`、`summary_path` 是仓库根相对路径。不要把资料仓库或安装目录当作默认发布位置。
+
 ## 读取资料与恢复会话
 
-优先用用户指定的原文、已授权本地目录或当前会话的写作技能。不要遍历其他 App、站点或会话的资料目录。
+优先用用户指定的原文、已授权本地目录或本包关联的会话资料。不要遍历其他 App、站点或会话的资料目录。
 
-- 使用 Console 下载的会话写作技能时，先核对该包 `references/material-source.json` 的 App、会话和资料范围。按该包的 `references/materials.md` 操作，在可信包目录运行 `python3 scripts/prepare-materials.py`。用户指定本地 Git 资料仓库时附加 `--local-repository --workspace <资料仓库路径>`。每项新写作任务检查一次，沿用选定的工作区，只读成功列出的 Reference 路径。
+- 需要会话资料时，先核对 `references/material-source.json` 中的 App、会话、技能 ID 与 LOOP 范围。按[资料准备](materials.md)在本包目录执行 `python3 scripts/prepare-materials.py`，每项新写作任务检查一次。沿用已选工作区，只读成功列出的 Reference 路径。由脚本读取凭据，不打开或打印凭据文件。
 - 普通续写复用本地副本。明确要求刷新且为直接下载模式时，才在该包执行 `python3 scripts/prepare-materials.py --refresh`。资料为 Git 仓库时按该包规定同步对应资料仓库。来源变更、凭据失效或下载失败时说明缺口，未经确认不跨来源替换。文档清单不能证明已经读到正文。
 - 重新打开会话时，核对同一仓库、语言、会话和分支，从未提交差异、未跟踪稿、最近提交及已知 PR 找回进度。用户指定的单篇改法只用于本篇。只有确认长期偏好后，按站点、语言和栏目记录到用户认可的本地写作配置中，保存在发布目录之外。没有可用位置时先问保存位置，不擅自改变全局配置。

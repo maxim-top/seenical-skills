@@ -7,8 +7,6 @@ GitHub path:
 - `skills/seenical-api`: Butler API contracts and the Seenical Tool runtime.
 - `skills/seenical-console`: Seenical Console UI operating guidance.
 - `skills/seenical-product-onboarding`: first-run product setup guidance.
-- `skills/seenical-authoring`: local Codex authoring, ontology maintenance and
-  selective publishing for Seenical GitHub sites.
 
 Each Skill uses the standard `SKILL.md`, optional `agents/`, and `references/`
 layout. Compatible Agents can install only the directory they need.
@@ -38,15 +36,18 @@ skills/
   seenical-product-onboarding/
     SKILL.md
     agents/openai.yaml
-  seenical-authoring/
-    SKILL.md
-    agents/openai.yaml
+templates/
+  writing/
+    SKILL.md.template
     references/
+    scripts/
+      prepare-materials.py
+      update-navigation.py
 ```
 
 To update the repository:
 
-1. Edit only the relevant directory under `skills/`.
+1. Edit the relevant directory under `skills/` or `templates/writing/`.
 2. Keep each manifest descriptor's `path` aligned with its directory, and keep
    its `name_zh`, `name_en`, `description_zh`, and `description_en` fields in
    sync with the public catalog copy.
@@ -55,7 +56,7 @@ To update the repository:
 
 `SKILL.md` may link to text resources under `references/` and optional Agent UI
 metadata at `agents/openai.yaml`. Connector validates and stores these files as
-read-only Skill resources; it never executes repository content. Scripts,
+read-only Skill resources. It never executes repository content. In `skills/`, scripts,
 executables, authentication handlers, tokens, passwords, and tenant-specific
 configuration are not accepted. Public callback URLs are data passed only to
 the reviewed Butler endpoint and are subject to runtime validation.
@@ -104,13 +105,30 @@ environment variables, it can explain the operation but must not attempt it.
 
 ## Local authoring
 
-Install `skills/seenical-authoring` and open the target site checkout in Codex.
-Try “Use $seenical-authoring to find every page affected by a change to the
-team plan price. Show sources only.” Local work can use the checkout and
-approved files directly. For authorized site discovery use `seenical-api` or
-the host's site list tool. For session materials use the selected writing
-Skill from Console. Publishing requires separate GitHub access and follows
-the site's branch policy.
+Download the writing Skill for the desired conversation from Seenical Console.
+Open the site checkout in Codex and ask which pages a price change affects.
+Publishing requires separate GitHub access and follows the site's branch policy.
+Each conversation keeps its own Skill ID, settings and material scope. Skills
+targeting the same repository share its ontology. Download the same Skill
+again after a template or configuration update.
+
+`templates/writing/` is a packaging input. Keep it out of the installable
+manifest. Connector reads the entry, five references and two Python helpers
+only from a validated revision of `maxim-top/seenical-skills@main`. Review
+scripts before merging. They run on the user's machine and may access local
+credentials. Never include tenant settings, credentials or generated bundles.
+Console fills `{{skill_id}}`, `{{description}}` and `{{skill_name}}`, supplies
+the three per-conversation JSON files and generates the ZIP. Changes to the
+file list or placeholder contract require coordination with Connector and Console.
+
+To run the material and navigation tests against a trusted local template,
+run the following from the Console checkout. Omit the variable to check the
+original Console scripts.
+
+```sh
+SEENICAL_WRITING_TEMPLATE_DIR=../seenical-skills/templates/writing \
+  python3 -B -m unittest discover -s scripts -p 'test_writing_*.py'
+```
 
 ## Update notification
 

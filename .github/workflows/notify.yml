@@ -7,6 +7,7 @@ on:
     paths:
       - ".seenical/**"
       - "skills/**"
+      - "templates/writing/**"
   workflow_dispatch:
 
 permissions:
