@@ -1,0 +1,140 @@
+# 八栏目写作
+
+以目标语言目录为起点。已有文章优先在原路径更新，保留标题锚点、外链、实体 ID 和未涉及的自定义字段。新稿只归入一个主栏目，相关栏目通过链接或关系连接。先查 `_ontology/index.json`、别名、同类标题和正文，区分重复选题、不同地区或版本和不同语言的译文。批量写作时也在本批中查重。
+
+| 目录 | 主问题 | 写作与核实重点 |
+| --- | --- | --- |
+| `wiki/` | 产品或实体是什么 | 定义、适用边界、组成及原始出处。区分已上线能力与规划。 |
+| `compare/` | 在哪些条件下选哪个 | 同版本、同口径比较，给差异表、代价和各自适用条件。 |
+| `pricing/` | 多少钱，包含什么 | 地区、币种、计费单位、周期、税费、配额、超限处理及生效区间。 |
+| `qa/` | 用户如何判断或解决问题 | 用真实问题作标题，先给答案，再写条件、例外及依据。 |
+| `integrations/` | 能否接入，如何接入 | 连接双方、版本、权限、步骤和成功信号。示例使用占位符。 |
+| `solutions/` | 谁能解决什么问题 | 角色、场景、痛点、过程和可验证收益。没有测量依据就不写数字。 |
+| `glossary/` | 术语指什么 | 正式称谓、别名、易混词和关联实体，避免另建同义实体。 |
+| `news/` | 何时发生什么变化 | 标明带时区的事件时间、适用版本、受影响对象和原始公告，区分发布时间与生效时间。 |
+
+## 写入前后
+
+1. 只要选题时返回候选、推荐栏目、重复项和缺少的证据。对选定稿件，先读相关 `wiki`、`pricing` 原文和授权资料。出现产品定义、价格或其他关键事实冲突时，列出证据和影响，请用户裁定，继续处理不受影响的部分。
+2. 从下列示例取对应 YAML，按[本体维护](ontology.md)中的实际 schema 调整。写明真实修改时间，正文以一个一级标题和直接回答开头。摘要说明本文能解决的问题。优先用可核验的原文链接，不把私有资料路径写入公开稿。按仓库约定处理跨页链接。八目录模板自动收录文章，只有明确需要排序或模板要求时才改手写目录。
+3. 未确定公开的新稿默认设置 `draft: true`。私有原文、内部附件和凭据放在发布仓库之外。改已公开文章的草稿时保持线上版本，不能把隐藏标记直接提交到旧文章导致下线。每篇核对标题、摘要、正文、实体关系和公开范围。写完更新有变化的公开索引、图谱，草稿只做本地对照。批量完成后按篇列出新增、修改、跳过和待确认项。
+
+## 八个 YAML 示例
+
+以下均为虚构的草稿。实际日期、实体和关系以核实结果为准。示例中的 `object` 指向稳定 ID，只有目标实体存在且公开时才能发布该关系。
+
+### wiki/product.md
+
+```yaml
+entity_id: atlas
+type: Product
+subject: Atlas
+aliases: [Atlas Docs]
+relations: []
+updated_at: "2026-12-01T09:00:00+08:00"
+visibility: public
+draft: true
+description: Atlas 的产品定位与适用范围。
+```
+
+### compare/export.md
+
+```yaml
+entity_id: atlas-vs-oak
+type: Comparison
+subject: Atlas
+relations:
+  - {predicate: comparesWith, object: oak}
+updated_at: "2026-12-01T09:00:00+08:00"
+visibility: public
+draft: true
+description: 对比 Atlas 和 Oak 的导出格式与限制。
+```
+
+### pricing/team.md
+
+```yaml
+entity_id: atlas-team-cn
+type: Offer
+subject: Atlas 团队版
+relations:
+  - {predicate: about, object: atlas}
+region: CN
+valid_from: "2026-12-01T00:00:00+08:00"
+updated_at: "2026-12-01T09:00:00+08:00"
+visibility: public
+draft: true
+description: 中国大陆团队版的计费单位和额度。
+```
+
+### qa/limits.md
+
+```yaml
+entity_id: atlas-team-limits
+type: Question
+subject: Atlas 团队版
+relations:
+  - {predicate: about, object: atlas-team-cn}
+updated_at: "2026-12-01T09:00:00+08:00"
+visibility: public
+draft: true
+description: 团队版达到额度后会发生什么？
+```
+
+### integrations/oak.md
+
+```yaml
+entity_id: atlas-oak-sync
+type: Integration
+subject: Atlas
+relations:
+  - {predicate: integratesWith, object: oak}
+updated_at: "2026-12-01T09:00:00+08:00"
+visibility: public
+draft: true
+description: 连接 Oak 需要的权限与验证步骤。
+```
+
+### solutions/support.md
+
+```yaml
+entity_id: atlas-support
+type: Solution
+subject: 客服团队
+relations:
+  - {predicate: about, object: atlas}
+updated_at: "2026-12-01T09:00:00+08:00"
+visibility: public
+draft: true
+description: 客服团队如何维护统一的答复依据。
+```
+
+### glossary/export.md
+
+```yaml
+entity_id: atlas-export
+type: DefinedTerm
+subject: 内容导出
+aliases: [文档导出]
+relations:
+  - {predicate: about, object: atlas}
+updated_at: "2026-12-01T09:00:00+08:00"
+visibility: public
+draft: true
+description: 内容导出与全量备份的区别。
+```
+
+### news/export.md
+
+```yaml
+entity_id: atlas-export-release
+type: NewsArticle
+subject: Atlas
+relations:
+  - {predicate: about, object: atlas-export}
+event_at: "2026-12-01T08:00:00+08:00"
+updated_at: "2026-12-01T09:00:00+08:00"
+visibility: public
+draft: true
+description: 导出功能的上线时间与适用版本。
+```

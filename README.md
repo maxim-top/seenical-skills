@@ -7,6 +7,8 @@ GitHub path:
 - `skills/seenical-api`: Butler API contracts and the Seenical Tool runtime.
 - `skills/seenical-console`: Seenical Console UI operating guidance.
 - `skills/seenical-product-onboarding`: first-run product setup guidance.
+- `skills/seenical-authoring`: local Codex authoring, ontology maintenance and
+  selective publishing for Seenical GitHub sites.
 
 Each Skill uses the standard `SKILL.md`, optional `agents/`, and `references/`
 layout. Compatible Agents can install only the directory they need.
@@ -14,7 +16,7 @@ layout. Compatible Agents can install only the directory they need.
 `.seenical/manifest.json` is Seenical-specific publication metadata.
 `skills/seenical-api/.seenical/runtime.json` selects the host-provided Butler
 API runtime and points to that Skill's `references/api/*.json` contracts. The
-other two Skills are instruction-only and declare no executable Tools. Domains,
+other Skills are instruction-only and declare no executable Tools. Domains,
 tokens, headers, tenant data, and Console configuration must never be committed
 here.
 
@@ -36,6 +38,10 @@ skills/
   seenical-product-onboarding/
     SKILL.md
     agents/openai.yaml
+  seenical-authoring/
+    SKILL.md
+    agents/openai.yaml
+    references/
 ```
 
 To update the repository:
@@ -96,6 +102,16 @@ API policy. Never commit these values or paste the Token into a conversation.
 If the Agent has neither the Seenical host runtime nor the three configured
 environment variables, it can explain the operation but must not attempt it.
 
+## Local authoring
+
+Install `skills/seenical-authoring` and open the target site checkout in Codex.
+Try “Use $seenical-authoring to find every page affected by a change to the
+team plan price. Show sources only.” Local work can use the checkout and
+approved files directly. For authorized site discovery use `seenical-api` or
+the host's site list tool. For session materials use the selected writing
+Skill from Console. Publishing requires separate GitHub access and follows
+the site's branch policy.
+
 ## Update notification
 
 Configure the repository Actions variable `NOTIFY_URL` under
@@ -107,6 +123,6 @@ content is pushed to `main`; the receiver decides how to process the update.
 
 Use **Actions > Notify Skill Update > Run workflow** to retry a failed
 notification or trigger the first import. A successful publication updates all
-three shared public Skill versions. `seenical-api` becomes available to
+shared public Skill versions. `seenical-api` becomes available to
 Seenical Agent conversations after the App binds its Seenical IM user; the
 other Skills remain downloadable guidance and are not injected as Agent Tools.

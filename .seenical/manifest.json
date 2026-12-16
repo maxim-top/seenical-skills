@@ -91,6 +91,18 @@
       "path": "skills/seenical-product-onboarding",
       "tools": [],
       "scopes": []
+    },
+    {
+      "skill_id": "seenical-authoring",
+      "name": "Seenical 创作与本体",
+      "name_zh": "Seenical 创作与本体",
+      "name_en": "Seenical Authoring & Ontology",
+      "description": "在本地用 Codex 查询和维护站点本体、按八个栏目创作文章，并按需同步和发布到 Seenical。",
+      "description_zh": "在本地用 Codex 查询和维护站点本体、按八个栏目创作文章，并按需同步和发布到 Seenical。",
+      "description_en": "Use local Codex to maintain a site ontology, write across eight sections, and sync or publish selected content to Seenical.",
+      "path": "skills/seenical-authoring",
+      "tools": [],
+      "scopes": []
     }
   ]
 }
