@@ -18,9 +18,30 @@ class LocalLoopTest(unittest.TestCase):
         update = local["seenical.plan.update"]
         self.assertEqual(hosted["seenical.plan.update"]["request"], update["request"])
         fields = {"task_id", "article_prompt", "expected_article_prompt"}
-        self.assertEqual(fields, set(update["parameters"]["required"]))
-        self.assertEqual(fields, set(update["parameters"]["properties"]))
+        titles = {"task_id", "keywords", "expected_keywords"}
+        params = update["parameters"]
+        publication = {"task_id", "expected_publication"}
+        self.assertEqual([fields, titles, publication], [set(option["required"]) for option in params["oneOf"]])
+        for option in params["oneOf"][:2]:
+            self.assertEqual(3, option["maxProperties"])
+        expected = params["properties"]["expected_publication"]
+        self.assertEqual({"auto_deploy", "site_id_list", "target_dir", "publish_language"}, set(expected["required"]))
+        self.assertFalse(expected["additionalProperties"])
+        self.assertEqual(0, expected["properties"]["revision"]["minimum"])
+        cycle = params["oneOf"][2]
+        self.assertEqual("cycle", cycle["if"]["properties"]["cycle_type"]["const"])
+        self.assertEqual(["revision"], cycle["then"]["properties"]["expected_publication"]["required"])
+        self.assertNotIn("expected_publication", hosted["seenical.plan.update"]["parameters"]["properties"])
+        self.assertEqual("string", params["properties"]["expected_keywords"]["type"])
+        self.assertNotIn("expected_keywords", hosted["seenical.plan.update"]["parameters"]["properties"])
         self.assertFalse(update["parameters"]["additionalProperties"])
+
+        run = local["seenical.plan.run"]
+        self.assertEqual(hosted["seenical.plan.run"]["request"], run["request"])
+        self.assertEqual({"task_id", "expected_run_revision"}, set(run["parameters"]["required"]))
+        self.assertEqual(0, run["parameters"]["properties"]["expected_run_revision"]["minimum"])
+        self.assertNotIn("expected_run_revision", hosted["seenical.plan.run"]["parameters"]["properties"])
+        self.assertFalse(run["parameters"]["additionalProperties"])
 
         download = local["seenical.plan_run.download"]
         self.assertNotIn(download["tool_id"], hosted)

@@ -32,7 +32,8 @@ Then read only the Tool file for the business domain needed by the request:
   [`references/api/content.json`](references/api/content.json), with guidance
   in [`references/content.md`](references/content.md). For local direct HTTP
   only, use [`references/api/local-loop.json`](references/api/local-loop.json)
-  for guarded preference writes and private run downloads. These two contracts
+  for guarded preference, title, publication or schedule edits, immediate runs
+  and private run downloads. These contracts
   are excluded from the hosted Tool list.
 - Sites, SEO and custom domains:
   [`references/api/sites.json`](references/api/sites.json), with guidance in
@@ -112,13 +113,20 @@ bypass a host restriction.
    article-prompt queries use only `article_prompt`; an empty field means
    unconfigured. For local reads and edits, resolve [effective writing rules](references/content.md#effective-writing-rules)
    before reporting an empty field or sending `expected_article_prompt`.
-4. When adding or removing an article title, first read the plan, preserve the
+4. For local title edits follow the [guarded title update](references/content.md#local-codex).
+   Send the exact original `keywords` as `expected_keywords`, even when empty.
+   Never drop this guard on retry. For all title edits first read the plan, preserve the
    titles not being changed, and replace `keywords` with the complete title
    pool using exactly one title per line. A numbered choice refers to the exact
    text of that previously offered choice. Never treat a choice number or an
    action marker such as A/B/C as the title. A title suggestion alone is not
    permission to change the plan or run it.
-5. Before running a plan, read its current configuration and verify that either
+5. For local publication changes, enabling a cycle and immediate runs, follow
+   the [local checks](references/content.md#local-codex). Send the original
+   `expected_publication` for those edits and `expected_run_revision` for a run.
+   When setting `cycle_type` to `cycle`, include `expected_publication.revision`.
+   Never retry without these checks.
+   Before running a plan, read its current configuration and verify that either
    `keywords` contains at least one article title or `file_list` contains an
    existing uploaded title file. If neither source exists, add titles through
    `keywords` or direct the user to Console file upload before running.

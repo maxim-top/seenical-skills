@@ -3,15 +3,55 @@
   "tools": [
     {
       "tool_id": "seenical.plan.update", "version": 1,
-      "description": "Local HTTP only. Save the approved writing preference to one Loop using the exact value read before approval.",
+      "description": "Local HTTP only. Check the original preferences, titles or publication settings when editing one Loop. Send each kind of change separately.",
       "risk": "write",
       "parameters": {"type": "object", "properties": {
         "task_id": {"type": "string"},
         "article_prompt": {"type": "string", "maxLength": 5000},
-        "expected_article_prompt": {"type": "string", "maxLength": 5000, "description": "Previous nonblank article_prompt verbatim, otherwise the extracted legacy rules from content.md or an empty string."}
-      }, "required": ["task_id", "article_prompt", "expected_article_prompt"], "additionalProperties": false},
+        "expected_article_prompt": {"type": "string", "maxLength": 5000, "description": "Previous nonblank article_prompt verbatim, otherwise the extracted legacy rules from content.md or an empty string."},
+        "keywords": {"type": "string", "description": "Complete updated text pool, one title per line."},
+        "expected_keywords": {"type": "string", "description": "Exact keywords read before editing, including original line endings."},
+        "expected_publication": {
+          "type": "object", "description": "Original settings before edits. Use the effective publish language described in content.md.",
+          "properties": {
+            "auto_deploy": {"enum": ["on", "off"]},
+            "site_id_list": {"type": "array", "items": {"type": ["string", "integer"]}},
+            "target_dir": {"type": "string"},
+            "publish_language": {"type": "string"},
+            "revision": {"type": "integer", "minimum": 0, "description": "Only when setting cycle_type to cycle. Use the original plan revision, including 0."}
+          },
+          "required": ["auto_deploy", "site_id_list", "target_dir", "publish_language"],
+          "additionalProperties": false
+        },
+        "auto_deploy": {"enum": ["on", "off"]},
+        "site_id_list": {"type": "array", "items": {"type": "string"}},
+        "target_dir": {"type": "string"},
+        "publish_language": {"enum": ["auto", "zh-hans", "zh-hant", "en", "ja"]},
+        "article_language": {"enum": ["auto", "zh-hans", "zh-hant", "en", "ja"]},
+        "cycle_type": {"enum": ["none", "cycle"]},
+        "cycle_interval": {"type": "integer", "minimum": 3600}
+      }, "oneOf": [
+        {"required": ["task_id", "article_prompt", "expected_article_prompt"], "maxProperties": 3},
+        {"required": ["task_id", "keywords", "expected_keywords"], "maxProperties": 3},
+        {"required": ["task_id", "expected_publication"], "minProperties": 3,
+         "if": {"required": ["cycle_type"], "properties": {"cycle_type": {"const": "cycle"}}},
+         "then": {"properties": {"expected_publication": {"required": ["revision"]}}},
+         "else": {"properties": {"expected_publication": {"properties": {"revision": false}}}},
+         "properties": {"keywords": false, "expected_keywords": false, "article_prompt": false, "expected_article_prompt": false}}
+      ], "additionalProperties": false},
       "request": {"method": "POST", "path": "/app/grow_ai/configure_task", "arguments": "body"},
       "result_fields": ["id", "changed_fields"]
+    },
+    {
+      "tool_id": "seenical.plan.run", "version": 1,
+      "description": "Local HTTP only. Start the approved batch only at the reviewed plan revision.",
+      "risk": "execute",
+      "parameters": {"type": "object", "properties": {
+        "task_id": {"type": "string"},
+        "expected_run_revision": {"type": "integer", "minimum": 0}
+      }, "required": ["task_id", "expected_run_revision"], "additionalProperties": false},
+      "request": {"method": "POST", "path": "/app/grow_ai/run_task", "arguments": "body"},
+      "result_fields": ["task_id", "task_run_id", "status"]
     },
     {
       "tool_id": "seenical.plan_run.download", "version": 1,

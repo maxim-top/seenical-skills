@@ -8,7 +8,7 @@ execution for compatibility, so omission is not equivalent to `false`.
 
 - Use `seenical.plan.list` to resolve the same App, Agent, plan ID, site,
   language and directory. Use `content.json` for general operations and
-  `local-loop.json` only for the two direct HTTP operations below. Keep local
+  `local-loop.json` for the guarded edits, immediate runs and private downloads below. Keep local
   drafting independent of remote execution. If direct access is unavailable,
   keep the draft and say which online step remains outstanding.
 - **Create from a sample.** Extract reusable writing rules, separate the
@@ -34,6 +34,28 @@ execution for compatibility, so omission is not equivalent to `false`.
   Before restoring automatic publication or switching sites, check
   `seenical.plan_runs.list`. Defer the change if a review-only run is
   unfinished or its status is unclear. Re-read after writes.
+- **Guard publication and scheduling.** For local changes to `auto_deploy`,
+  `site_id_list`, `target_dir`, `publish_language`, `article_language` or
+  `cycle_type`/`cycle_interval`, use `seenical.plan.update` from `local-loop.json`.
+  Include `task_id`, only the requested edits and `expected_publication` from the
+  plan the user reviewed. Copy its original `auto_deploy`, full `site_id_list`
+  (preserve order and ID types) and `target_dir` exactly. For the fourth field,
+  `publish_language`, use the original explicit value unless absent, empty or
+  `auto`. In that case use the original `article_language` or `auto`.
+  Keep titles and writing preferences in their own guarded requests.
+  When setting `cycle_type` to `cycle`, also include the reviewed plan's
+  `revision` in `expected_publication` (including 0). Omit this nested field
+  for other edits. Verify the interval, articles per run, titles, files and
+  publication settings before starting a timer. After separate edits, re-read
+  the plan and check the resulting scope before using its new revision.
+  On conflict stop, re-read and confirm any changes. Never drop the guard.
+- **Guard immediate runs.** Recheck titles and files, publication settings,
+  `cycle_type` and `article_count` against the authorized scope. A one-off run
+  can consume the entire pool. Use local `seenical.plan.run` with `task_id`
+  and the reviewed plan's numeric `revision` as `expected_run_revision` (including 0).
+  If a required value is unavailable, the guard is unsupported, or the plan
+  changes, stop and report it. Re-read and confirm any changed scope before
+  proceeding. Never drop the guard or blindly retry a run with an unknown outcome.
 - **Retry generation.** Before `seenical.plan_run.retry`, re-read the plan
   and match the exact `task_run_id` in its `seenical.plan_runs.list`.
   Only retry generation `status: "error"`, never a publication failure.
@@ -57,15 +79,26 @@ execution for compatibility, so omission is not equivalent to `false`.
   leaves this unverified.
 - **Title pool.** Compare with current titles, available historical results,
   the website ontology and other candidates. Keep existing order unless asked,
-  re-read before replacing `keywords` and stop on intervening changes. Do
-  not overwrite `file_list`. The title update has no atomic compare-and-set.
-  Confirm the final pool for each plan by reading it back.
-  Before removing or reordering titles, check `seenical.plan_runs.list`
-  for this plan. If generation `status` is `wait`, `running`, `retry`,
-  `continue` or unclear, show the proposed change only. Active batches
-  can use a saved list while advancing the shared cursor. Once generation ends,
-  re-read the pool and cursor before editing. Pending publication alone
-  does not block edits.
+  re-read before saving and use local `seenical.plan.update` with only
+  `task_id`, the complete new `keywords` and the original `keywords` verbatim
+  as `expected_keywords` (including empty strings, whitespace and line endings).
+  If the original is missing or filtered, do not guess. Never send `file_list`.
+  On conflict, busy settings or an uncertain outcome, re-read the plan. Compare additions,
+  removals and order. Preserve others’ edits and reapply only unambiguous
+  outstanding changes against the fresh original. Ask about ambiguous edits.
+  Skip completed changes. Never fall back to an unguarded write, including
+  on older servers. Read back each plan and report unverified results.
+  Before any title edit check `seenical.plan_runs.list`, the schedule
+  and cursor. For `wait`, `running`, `retry`, `continue` or unclear generation
+  status, only propose removals or reordering. Pending publication alone
+  does not block edits. Re-read the pool and cursor when generation ends.
+  Appends do not change active snapshots. An exhausted snapshot can pause
+  a recurring plan. Where this is possible, prefer to wait for completion.
+  If asked to append immediately, check the pool, cursor, `schedule` and
+  `schedule_message` after saving and again when the active runs finish.
+  Mark pending or unavailable checks as unverified. Report any new pause,
+  its reason, whether the titles were saved and how to resume. Never resume
+  or rerun without authorization.
   With `title_reuse: "on"` edits retain the zero-based `article_cursor`
   (when `article_language_scoped: "on"`, use `article_cursor_<language>`,
   e.g. `article_cursor_zh_hans` for zh-hans). Count uploaded titles after
@@ -126,7 +159,8 @@ or retrying. Do not silently clear references to make a run succeed.
 When asked for an article prompt, distinguish the stored `article_prompt`
 from any effective legacy rules above. Never substitute the plan topic or note.
 Never put a requested article title into `article_prompt`. To add or remove a
-title, read the current plan first and replace `keywords` with the complete
+title, follow the local guard above for direct HTTP. Read the plan first
+and replace `keywords` with the complete
 updated title pool, preserving every title the user did not ask to change. Do
 not use commas as title separators. Resolve a numbered response to the exact
 previously offered title text; a choice number or A/B/C action marker is never
