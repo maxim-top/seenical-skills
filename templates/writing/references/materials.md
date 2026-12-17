@@ -10,7 +10,7 @@ python3 scripts/prepare-materials.py
 
 脚本使用 ~/.seenical/materials/<skill_id>/，例如 writing-123。skill_id 由服务端永久分配；同一会话的技能重复下载、改名、修改提示词、绑定 LOOP 或更换域名均不改变它。不同技能使用不同目录。以脚本成功后输出的 Reference 路径读取文件，不自行编造 ID 或扫描其他技能目录。此目录不在技能包或文章仓库内。
 
-同一技能在不同 AI 客户端安装也共用资料，写作配置仍各自固化在技能包中；旧包如引用不同来源，下次检查会要求用户确认更新，不会直接使用新来源的文件。更新或卸载技能不会自动清理资料；生成文章应保存在用户的创作项目中，不写入共享资料目录。需要独立副本时使用 --workspace。
+同一技能在不同 AI 客户端安装也共用资料，各安装包保留各自的配置快照；旧包如引用不同来源，下次检查会要求用户确认更新，不会直接使用新来源的文件。更新或卸载技能不会自动清理资料；生成文章应保存在用户的创作项目中，不写入共享资料目录。需要独立副本时使用 --workspace。
 
 Run the script once before reading references for each new writing task, not on every continuation within that task. Without --workspace it uses ~/.seenical/materials/<skill_id>/, with a permanent server-assigned ID such as writing-123. Renaming, reinstalling, binding a LOOP or changing the API domain does not change this ID. Read only the Reference paths printed after a successful check; never invent an ID or scan other Skills.
 
@@ -89,4 +89,4 @@ Seenical 直接下载模式中，文件缺失、准备失败、不可用或内�
 
 Direct downloads preserve historical files and local edits. Missing/failed files or damaged metadata must not be reported as complete. Recover only with user permission using --refresh or a separate directory; files not listed by the script are not references. In GitHub mode, stop on invalid directory configuration or identity mismatch; never switch to --refresh.
 
-技能提示词及写作配置固定为下载时内容，变更后需从 Console 重新下载。资料更新不代表提示词更新。关联或暂停 GitHub、更新资料或主动选择本地仓库，都不需要重新下载技能。
+普通会话的写作配置是下载时的快照，需使用新版配置时从 Console 重新下载。指定或已绑定的 LOOP 按[LOOP 联动](workspace.md#loop-联动)读取最新写作规则，仅修改提示词无需重新下载。包内资料来源或发布目标变更时重新下载。仅关联或暂停 GitHub、刷新资料、选择本地仓库都无需重新下载，也不会更新包内配置。

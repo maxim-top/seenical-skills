@@ -30,7 +30,9 @@ Then read only the Tool file for the business domain needed by the request:
   [`references/knowledge-bases.md`](references/knowledge-bases.md).
 - Content plans, runs, previews, publishing and deployment:
   [`references/api/content.json`](references/api/content.json), with guidance
-  in [`references/content.md`](references/content.md).
+  in [`references/content.md`](references/content.md). For local direct HTTP
+  only, use [`references/api/local-loop.json`](references/api/local-loop.json)
+  for guarded preference writes. This contract is excluded from the hosted Tool list.
 - Sites, SEO and custom domains:
   [`references/api/sites.json`](references/api/sites.json), with guidance in
   [`references/sites.md`](references/sites.md).
@@ -88,6 +90,13 @@ Use `seenical.knowledge.source.add` only when the user explicitly asks to add
 the website to a knowledge base. Choosing the site or asking to append the
 resulting titles to a LOOP authorizes only those steps.
 
+## Local LOOP operations
+
+For local LOOP creation, scheduling, runs or habit updates, first read [the LOOP rules](references/content.md).
+Use the writing Skill for site facts, drafting, selection and Git publication.
+Do not register local-only contracts as hosted tools or use direct HTTP to
+bypass a host restriction.
+
 ## Workflow
 
 1. Query the current resource first. Never guess an Agent, plugin, knowledge
@@ -97,9 +106,10 @@ resulting titles to a LOOP authorizes only those steps.
    to every generated article, `keywords` is the legacy API field containing
    the newline-separated article-title pool, and `note` is descriptive/legacy
    plan text. Never substitute one field for another.
-3. When the user asks for an "article prompt" or “文章提示词”, read, report, or
-   update only `article_prompt`. If it is empty, say that no article prompt is
-   configured. Never put a requested article title into `article_prompt`.
+3. Never put a requested article title into `article_prompt`. For hosted
+   article-prompt queries use only `article_prompt`; an empty field means
+   unconfigured. For local reads and edits, resolve [effective writing rules](references/content.md#effective-writing-rules)
+   before reporting an empty field or sending `expected_article_prompt`.
 4. When adding or removing an article title, first read the plan, preserve the
    titles not being changed, and replace `keywords` with the complete title
    pool using exactly one title per line. A numbered choice refers to the exact

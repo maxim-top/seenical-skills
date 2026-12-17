@@ -3,6 +3,66 @@
 Create plans without running them and always send `run_immediately: false`.
 The legacy HTTP API still treats an omitted `run_immediately` as immediate
 execution for compatibility, so omission is not equivalent to `false`.
+
+## Local Codex
+
+- Use `seenical.plan.list` to resolve the same App, Agent, plan ID, site,
+  language and directory. Use `content.json` for general operations and
+  `local-loop.json` only for guarded preference updates. Keep local
+  drafting independent of remote execution. If direct access is unavailable,
+  keep the draft and say which online step remains outstanding.
+- **Create from a sample.** Extract reusable writing rules, separate the
+  topic and titles, verify authorized material IDs, count, delivery and site.
+  For setup only send `run_immediately: false`, `cycle_type: "none"` and
+  `auto_deploy: "off"`. A site binding alone can default to automatic
+  publication. Use explicit article and destination languages when known.
+  A new plan ID alone does not confirm a linked conversation or inherited
+  sources. Reuse verified `reference_document_ids` only within the authorized
+  App and Agent. Local documents do not become server inputs automatically.
+  Read back the returned ID and settings before any separate action.
+- **Scheduling.** A recurring plan can start even with `run_immediately: false`.
+  Only set `cycle_type: "cycle"` to enable an authorized interval (seconds,
+  minimum 3600, 86400 for every 24 hours). It does not guarantee a wall-clock
+  time. For a new recurring plan, create it inactive first, then configure
+  the cycle after verifying the titles and settings. Use `seenical.plan.schedule`
+  for pause/resume. Preserve paused state on edits. A plan with
+  `cycle_type: "none"` has no timer even if `schedule` reads `"on"`.
+  For manual review set
+  `auto_deploy: "off"`. Before enabling a cycle, resuming or running check
+  the title sources, scope and actual auto-publish setting. If they conflict
+  with the request, do not run. Changes to a shared plan require permission.
+  Before restoring automatic publication or switching sites, check
+  `seenical.plan_runs.list`. Defer the change if a review-only run is
+  unfinished or its status is unclear. Re-read after writes.
+- **Save habits.** Read the [effective writing rules](#effective-writing-rules)
+  fresh. Show the target and merged text and wait for confirmation. Use
+  local `seenical.plan.update` with only `task_id`, the new `article_prompt`
+  (empty only for an explicit clear) and the pre-confirmation rules as
+  `expected_article_prompt`. Read back and compare. On conflict keep the
+  draft, re-read, merge and confirm again. Never retry unguarded.
+  New runs use the updated habits. Existing runs and retries use saved
+  rules where present. A confirmed legacy run without a snapshot uses
+  current plan titles and rules on retry. A filtered or unreadable response
+  leaves this unverified.
+
+## Effective writing rules
+
+For local Codex, use a nonblank `article_prompt` verbatim, including outer
+whitespace for the conflict check. If blank, recognize only these exact
+legacy marker lines at the start of `prompt` or after a blank line:
+
+- `自定义提示词（兼容旧数据）：`
+- `自定义提示词（由完整历史会话整理，优先遵循）：`
+
+Take the text after the first such line up to the first blank line followed
+by `Seenical 会话上下文：` or the end. Trim that extracted text. Use it for
+drafting and the expected value, never the topic, context or `note`.
+With neither source configured, the expected value is `""`. A missing
+field in a filtered response is not evidence of an empty value. Do not
+rewrite a plan just to migrate it.
+
+## Plan fields and execution
+
 Plan text fields are not interchangeable:
 
 - `name` is the Loop/plan name, not an article title.
@@ -22,8 +82,8 @@ reference set. If references are not ready or their indexes have been reclaimed,
 ask the user to restore/index the original materials in Console before running
 or retrying. Do not silently clear references to make a run succeed.
 
-When a user asks for an article prompt, use only `article_prompt`. Do not fall
-back to `prompt` or `note`; report an empty `article_prompt` as not configured.
+When asked for an article prompt, distinguish the stored `article_prompt`
+from any effective legacy rules above. Never substitute the plan topic or note.
 Never put a requested article title into `article_prompt`. To add or remove a
 title, read the current plan first and replace `keywords` with the complete
 updated title pool, preserving every title the user did not ask to change. Do

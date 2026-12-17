@@ -17,7 +17,7 @@
     {
       "tool_id": "seenical.plan.list", "version": 1,
       "function_name": "seenical_plan_list", "title": "查看生成计划",
-      "description": "List content-generation plans and their current configuration. Keep fields distinct: name is the plan name, prompt is the plan topic, article_prompt is the per-article instruction, keywords is the newline-separated article-title pool, and note is legacy descriptive text. For an article-prompt question use only article_prompt; never substitute prompt or note. Read this list before selecting a task_id or changing the title pool.", "risk": "read",
+      "description": "List content-generation plans and their current configuration. Keep fields distinct: name is the plan name, prompt is the plan topic, article_prompt is the per-article instruction, keywords is the newline-separated article-title pool, and note is legacy descriptive text. For the stored field use only article_prompt; never substitute prompt or note. For local effective rules see content.md before treating a blank field as unconfigured. Read this list before selecting a task_id or changing the title pool.", "risk": "read",
       "parameters": {"type": "object", "properties": {}, "additionalProperties": false},
       "request": {"method": "GET", "path": "/app/grow_ai/get_task_list", "arguments": "query"},
       "result_fields": ["list", "total"]

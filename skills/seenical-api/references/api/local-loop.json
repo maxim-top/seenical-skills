@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "tools": [
+    {
+      "tool_id": "seenical.plan.update", "version": 1,
+      "description": "Local HTTP only. Save the approved writing preference to one Loop using the exact value read before approval.",
+      "risk": "write",
+      "parameters": {"type": "object", "properties": {
+        "task_id": {"type": "string"},
+        "article_prompt": {"type": "string", "maxLength": 5000},
+        "expected_article_prompt": {"type": "string", "maxLength": 5000, "description": "Previous nonblank article_prompt verbatim, otherwise the extracted legacy rules from content.md or an empty string."}
+      }, "required": ["task_id", "article_prompt", "expected_article_prompt"], "additionalProperties": false},
+      "request": {"method": "POST", "path": "/app/grow_ai/configure_task", "arguments": "body"},
+      "result_fields": ["id", "changed_fields"]
+    }
+  ]
+}
