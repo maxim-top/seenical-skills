@@ -71,6 +71,11 @@ that is absent from the selected Tool contract.
 
 ## Choosing a tool
 
+In local clients such as Codex, before using `seenical.site.create` or
+`seenical.site.update`, follow the [site write checks](references/sites.md#local-site-writes)
+for repository visibility, language, template upgrades and deployment. This also
+applies when the client exposes named tools directly.
+
 Use a read-only tool when the user asks to inspect progress or status. For crawl
 progress use `seenical.knowledge.tasks.list`; for domain verification status
 use `seenical.site.domain.get`. Continuing a task or starting CNAME verification

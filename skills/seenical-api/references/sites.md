@@ -4,6 +4,42 @@ Site updates expose non-sensitive presentation, SEO, language and delivery
 settings. Git, CDN, search-engine and deployment credentials are configured
 through Console pages.
 
+## Local site writes
+
+Use `seenical.site.list` in the current App to check for duplicates or identify
+the target. Send only requested fields. For a management rename, send only
+`site_id` and `name`.
+
+- **Create** — Explain that hosted creation makes a public GitHub repository.
+  Proceed only with explicit consent to public repository access. For an
+  internal, private or embargoed site, keep the proposal local. Article PRs
+  do not restrict who can read the repository.
+- **Language** — The primary `language` can differ from the homepage default.
+  Ask if the target is ambiguous. For another language, show the diff and
+  direct the user to that language in Console. Do not write top-level fields
+  or use `language` as a locale selector.
+- **Inheritance** — Primary title, website URL, support link, copyright, keywords,
+  footer, slogan and image can update the root `book.json`. Follow the publishing
+  branch's language layout and compare each field with each locale's `book.json`.
+  Locales without overrides may inherit the change. List affected languages and
+  fields. If scope is uncertain or exceeds permission, show only the diff.
+  Do not add overrides without authorization.
+- **Template** — Saving hosted settings may upgrade GrowAI or older Seenical
+  templates. Check the publishing branch's `seenical.json`, `book.json`,
+  `.github/workflows/build.yml`, `Makefile` and build scripts. Plugin names and
+  `patch_level` alone cannot rule out patches. If template, layout or build
+  changes are possible or cannot be checked, explain the impact and require
+  explicit upgrade approval. Deployment approval alone permits no such update.
+- **Deployment** — Explain that updating website settings can write directly
+  to the publishing branch and trigger deployment even when articles use PRs.
+  Proceed only if the user allows direct deployment. For preview, deferred
+  release or required configuration review, show the diff without writing.
+
+Read back the site ID and requested values. Distinguish saved settings,
+repository sync and verified deployment. Check uncertain results before retrying.
+
+## Custom domains
+
 A site can have several custom domains with different acceleration regions.
 Creating a domain adds a binding without replacing existing domains. Repeating
 the same domain updates its region without consuming another slot. Every domain
