@@ -8,7 +8,7 @@ execution for compatibility, so omission is not equivalent to `false`.
 
 - Use `seenical.plan.list` to resolve the same App, Agent, plan ID, site,
   language and directory. Use `content.json` for general operations and
-  `local-loop.json` only for guarded preference updates. Keep local
+  `local-loop.json` only for the two direct HTTP operations below. Keep local
   drafting independent of remote execution. If direct access is unavailable,
   keep the draft and say which online step remains outstanding.
 - **Create from a sample.** Extract reusable writing rules, separate the
@@ -34,6 +34,17 @@ execution for compatibility, so omission is not equivalent to `false`.
   Before restoring automatic publication or switching sites, check
   `seenical.plan_runs.list`. Defer the change if a review-only run is
   unfinished or its status is unclear. Re-read after writes.
+- **Retry generation.** Before `seenical.plan_run.retry`, re-read the plan
+  and match the exact `task_run_id` in its `seenical.plan_runs.list`.
+  Only retry generation `status: "error"`, never a publication failure.
+  Query `seenical.plan_run.results` for that run, even for legacy runs.
+  Compare completed articles and the saved title pool (`keywords` and title
+  files in the privately parsed `material_input_snapshot`, when available)
+  with the current plan. Retrying keeps completed articles in the batch
+  even if their titles were removed. If titles were removed or scope is
+  uncertain, list existing articles separately from possible additions,
+  flag unknowns and explain that the entire batch may publish automatically.
+  Wait for confirmation of that scope before retrying. Do not start a new run instead.
 - **Save habits.** Read the [effective writing rules](#effective-writing-rules)
   fresh. Show the target and merged text and wait for confirmation. Use
   local `seenical.plan.update` with only `task_id`, the new `article_prompt`
@@ -61,6 +72,19 @@ execution for compatibility, so omission is not equivalent to `false`.
   `keywords`; wrap to zero at the end. With reuse off, used titles are
   skipped. If a requested next title cannot be verified, explain before
   editing. Never reset progress or change reuse to force a result.
+- **Review.** Resolve the run through `seenical.plan_runs.list` and files
+  through `seenical.plan_run.results`. Summaries are excerpts. For full text
+  use local `seenical.plan_run.download` with that run ID. Capture the Butler
+  response privately (including adapter stdout). Verify `code: 200`, then
+  fetch `data.location` over HTTPS
+  in memory using a fresh client without API headers, cookies or redirects.
+  Keep the signed URL and raw responses out of commands, logs, errors and
+  files. Verify the ZIP and read only matching regular Markdown and image
+  files by exact name in a private temporary directory. Reject duplicate,
+  absolute, traversing or linked entries. Do not execute archive contents.
+  Missing files remain unreviewed. Keep drafts outside the site repository.
+  Partial selections and local edits must use the writing Skill's Git flow,
+  never publish, discard or redeploy the original batch to apply them.
 
 ## Effective writing rules
 

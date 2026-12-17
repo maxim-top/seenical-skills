@@ -32,7 +32,8 @@ Then read only the Tool file for the business domain needed by the request:
   [`references/api/content.json`](references/api/content.json), with guidance
   in [`references/content.md`](references/content.md). For local direct HTTP
   only, use [`references/api/local-loop.json`](references/api/local-loop.json)
-  for guarded preference writes. This contract is excluded from the hosted Tool list.
+  for guarded preference writes and private run downloads. These two contracts
+  are excluded from the hosted Tool list.
 - Sites, SEO and custom domains:
   [`references/api/sites.json`](references/api/sites.json), with guidance in
   [`references/sites.md`](references/sites.md).
@@ -92,7 +93,8 @@ resulting titles to a LOOP authorizes only those steps.
 
 ## Local LOOP operations
 
-For local LOOP creation, scheduling, runs, habit updates or distributing titles, first read [the LOOP rules](references/content.md).
+For local LOOP creation, scheduling, runs, generation retries, habit updates, distributing
+titles or reviewing drafts, first read [the LOOP rules](references/content.md).
 Use the writing Skill for site facts, drafting, selection and Git publication.
 Do not register local-only contracts as hosted tools or use direct HTTP to
 bypass a host restriction.

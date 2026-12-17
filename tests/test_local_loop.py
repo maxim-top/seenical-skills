@@ -21,3 +21,10 @@ class LocalLoopTest(unittest.TestCase):
         self.assertEqual(fields, set(update["parameters"]["required"]))
         self.assertEqual(fields, set(update["parameters"]["properties"]))
         self.assertFalse(update["parameters"]["additionalProperties"])
+
+        download = local["seenical.plan_run.download"]
+        self.assertNotIn(download["tool_id"], hosted)
+        self.assertEqual({"method": "GET", "path": "/app/grow_ai/download_task_run_result",
+                          "arguments": "query"}, download["request"])
+        self.assertEqual(["task_run_id"], download["parameters"]["required"])
+        self.assertEqual(["location"], download["result_fields"])

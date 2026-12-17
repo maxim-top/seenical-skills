@@ -12,6 +12,16 @@
       }, "required": ["task_id", "article_prompt", "expected_article_prompt"], "additionalProperties": false},
       "request": {"method": "POST", "path": "/app/grow_ai/configure_task", "arguments": "body"},
       "result_fields": ["id", "changed_fields"]
+    },
+    {
+      "tool_id": "seenical.plan_run.download", "version": 1,
+      "description": "Local HTTP only. Fetch the selected run archive inside the client. Never expose its temporary signed location.",
+      "risk": "read",
+      "parameters": {"type": "object", "properties": {
+        "task_run_id": {"type": "string"}
+      }, "required": ["task_run_id"], "additionalProperties": false},
+      "request": {"method": "GET", "path": "/app/grow_ai/download_task_run_result", "arguments": "query"},
+      "result_fields": ["location"]
     }
   ]
 }
