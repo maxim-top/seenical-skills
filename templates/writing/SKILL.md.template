@@ -27,7 +27,7 @@ description: {{description}}
 | 看网站效果、预览选定草稿 | 按[本地预览](references/publishing.md#本地预览)在独立副本中查看，不触发线上预览或发布。 |
 | 按试写创建、配置或运行 LOOP，重试生成，同步指定 LOOP 习惯 | 按[LOOP 联动](references/workspace.md#loop-联动)处理。普通试写、改稿不启动任务、不回写。 |
 | 导入 CSV、批量选题、给多个 LOOP 分发标题 | 按[选题与分发](references/writing.md#选题与分发)核对本体、原文和标题池。 |
-| 查 LOOP 结果、逐篇审核 | 按[审核 LOOP 稿件](references/publishing.md#审核-loop-稿件)提取原稿，在本地选稿。 |
+| 查 LOOP 结果、逐篇审核、任选几篇发布 | 按[审核 LOOP 稿件](references/publishing.md#审核-loop-稿件)提取原稿，在本地选稿并复核本体。 |
 | 查看、记住、修改或忘记写作偏好 | 按[本地写作偏好](references/workspace.md#本地写作偏好)处理。单独管理偏好时不改稿、不更新资料、不发布。 |
 | 查实体、溯源、找缺口、分析影响、选题 | 只读。按[本体维护](references/ontology.md)从索引找到原文，给出依据、适用范围和不确定项。即使缺文件或索引过期也不自动修复。 |
 | 初始化、纠错、合并、停用、导入或重建本体 | 按[本体维护](references/ontology.md)检查证据并维护三个文件，可单独完成。先定位影响，按授权修改，不借机重写其他文章。 |
