@@ -22,6 +22,7 @@
 - 使用包内发布目标时，将所选目标的 `site_id`、`repository` 与当前 App 的站点列表及项目远端核对。比对发布方式时，将旧站的 `commit_type: commit` 视为 `branch`，不改写站点配置。唯一匹配且符合用户意图时直接复用。多个目标仅询问有歧义的选项，目标不可用（`available: false`）或配置冲突时暂停该目标的发布，核实 Console 设置并重新下载，不能当作未绑定处理。
 - 用 `site_id` 与 `github_url` 对应目标，核对 `github_base_branch`、`github_base_dir`、`language`、`site_ready_languages`、`commit_type` 和站点网址。核实 GitHub 默认分支、实际工作流及权限。缺字段不猜，尤其不要默认分支叫 main。身份、仓库或语言有多个合理候选时，只请用户选择有歧义的一项。
 - 需要新工作副本时，使用已授权的 Git 客户端按核实的仓库和分支克隆到空目录。已有副本先复用，更新按[同步与发布](publishing.md)处理。不要把技能源码仓库、模板仓库或资料仓库当作目标站点。
+- **识别模板**　站点项目根的 `seenical.json` 中，`template` 为 `seenical` 且 `kb_template_version` 为数字 `1`，表示八目录模板 v1。`repository_version`、`patch_level` 和目录名不能代替这个标记。标记缺失或版本未知时，按现有目录和构建脚本核实能力，不自行补标记或升级。
 - 从站点项目根读取 `seenical.json`、实际使用的 `site-layout.json`（若有）、`LANGS.md`、`book.json` 与目标语言的 `SUMMARY.md`。核对 `languages[语言].source_dir` 和 `public_path`。例如 `zh-hans/qa/limits.md` 在简中为默认语言时通常发布为 `/qa/limits.html`。本体在站点项目根的 `_ontology/`，全语言共享。路径以模板和构建结果为准，不能按浏览器路径反推覆盖源码。旧模板或语言未就绪时保留现状，说明需要的站点设置或升级，不自行改写模板。
 
 站点仓库、技能安装目录和资料工作区分别使用。资料与文章共用仓库时使用不重叠的目录。按 `site_root` 确定语言根目录，`article_dir`、`navigation_dir`、`summary_path` 是仓库根相对路径。不要把资料仓库或安装目录当作默认发布位置。
