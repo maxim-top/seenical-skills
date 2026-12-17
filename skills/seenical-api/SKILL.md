@@ -92,7 +92,7 @@ resulting titles to a LOOP authorizes only those steps.
 
 ## Local LOOP operations
 
-For local LOOP creation, scheduling, runs or habit updates, first read [the LOOP rules](references/content.md).
+For local LOOP creation, scheduling, runs, habit updates or distributing titles, first read [the LOOP rules](references/content.md).
 Use the writing Skill for site facts, drafting, selection and Git publication.
 Do not register local-only contracts as hosted tools or use direct HTTP to
 bypass a host restriction.

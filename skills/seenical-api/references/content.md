@@ -44,6 +44,23 @@ execution for compatibility, so omission is not equivalent to `false`.
   rules where present. A confirmed legacy run without a snapshot uses
   current plan titles and rules on retry. A filtered or unreadable response
   leaves this unverified.
+- **Title pool.** Compare with current titles, available historical results,
+  the website ontology and other candidates. Keep existing order unless asked,
+  re-read before replacing `keywords` and stop on intervening changes. Do
+  not overwrite `file_list`. The title update has no atomic compare-and-set.
+  Confirm the final pool for each plan by reading it back.
+  Before removing or reordering titles, check `seenical.plan_runs.list`
+  for this plan. If generation `status` is `wait`, `running`, `retry`,
+  `continue` or unclear, show the proposed change only. Active batches
+  can use a saved list while advancing the shared cursor. Once generation ends,
+  re-read the pool and cursor before editing. Pending publication alone
+  does not block edits.
+  With `title_reuse: "on"` edits retain the zero-based `article_cursor`
+  (when `article_language_scoped: "on"`, use `article_cursor_<language>`,
+  e.g. `article_cursor_zh_hans` for zh-hans). Count uploaded titles after
+  `keywords`; wrap to zero at the end. With reuse off, used titles are
+  skipped. If a requested next title cannot be verified, explain before
+  editing. Never reset progress or change reuse to force a result.
 
 ## Effective writing rules
 
