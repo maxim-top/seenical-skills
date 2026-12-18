@@ -14,6 +14,11 @@ or a Token. If the user limits a refresh to specific libraries or files,
 use the supplied version when available. Even if the local list matches,
 get explicit approval before any full download, refresh or Git pull,
 including a first download triggered by the preparation script.
+Capture the full result locally and check status and warnings. On success,
+count both kinds of Reference lines together and verify the reported total
+before filtering to authorized files. Preserve read-only markers.
+Reject ambiguous or split lines. Only read existing regular files within the
+authorized directories without following symlinks. Keep full inventories out of context.
 
 Use `seenical.knowledge.documents.list` only to verify server documents and
 `seenical.knowledge.tasks.list` only to check processing progress when needed.

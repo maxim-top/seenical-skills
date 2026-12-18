@@ -44,7 +44,7 @@
 
 优先用用户指定的原文、已授权本地目录或本包关联的会话资料。不要遍历其他 App、站点或会话的资料目录。
 
-- 需要会话资料时，先核对 `references/material-source.json` 中的 App、会话、技能 ID 与 LOOP 范围。按[资料准备](materials.md)在本包目录执行 `python3 scripts/prepare-materials.py`，每项新写作任务检查一次。沿用已选工作区，只读成功列出的 Reference 路径。由脚本读取凭据，不打开或打印凭据文件。
+- 需要会话资料时，先核对 `references/material-source.json` 中的 App、会话、技能 ID 与 LOOP 范围。按[资料准备](materials.md)在本包目录执行 `python3 scripts/prepare-materials.py`，每项新写作任务检查一次。沿用已选工作区，在本地筛选成功列出的 Reference，只读获准的相关文件。由脚本读取凭据，不打开或打印凭据文件。
 - 普通续写复用本地副本。明确要求刷新且为直接下载模式时，才在该包执行 `python3 scripts/prepare-materials.py --refresh`。资料为 Git 仓库时按该包规定同步对应资料仓库。来源变更、凭据失效或下载失败时说明缺口，未经确认不跨来源替换。文档清单不能证明已经读到正文。
 
 ## 草稿定位与恢复
