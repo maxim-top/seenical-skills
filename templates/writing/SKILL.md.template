@@ -22,7 +22,8 @@ description: {{description}}
 
 | 用户想做什么 | 执行边界 |
 | --- | --- |
-| 接入、建站、调整配置、跨站翻译、刷新资料 | 按[站点与资料](references/workspace.md)分别核对来源和目标。调用建站或改配置工具前，先核对[仓库公开范围与部署影响](references/workspace.md#建站与切换目标)。 |
+| 接入、建站、调整配置、跨站翻译 | 按[站点与资料](references/workspace.md)分别核对来源和目标。调用建站或改配置工具前，先核对[仓库公开范围与部署影响](references/workspace.md#建站与切换目标)。 |
+| 刷新资料、核对知识库变化、用新增或修改的资料更新本体或写稿 | 先按[资料变化核对](references/materials.md#资料变化核对)确定可用原文。只刷新时报告变化。需要核对事实或联改时按[资料与本体联动](references/ontology.md#资料与本体联动)处理。 |
 | 续稿、保留旧稿、比较或恢复版本 | 按[草稿定位与恢复](references/workspace.md#草稿定位与恢复)核对原稿和后续改动。恢复默认留在本地。 |
 | 看网站效果、预览选定草稿 | 按[本地预览](references/publishing.md#本地预览)在独立副本中查看，不触发线上预览或发布。 |
 | 按试写创建、配置或运行 LOOP，重试生成，同步指定 LOOP 习惯 | 按[LOOP 联动](references/workspace.md#loop-联动)处理。普通试写、改稿不启动任务、不回写。 |

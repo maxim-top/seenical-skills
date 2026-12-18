@@ -1,6 +1,10 @@
 # 本地参考资料 / Local references
 
-每次开始一项写作任务、读取资料前检查一次；同一任务内继续写作或修改段落不必每轮重复。使用 Python 3，在本技能目录运行。用户未指定资料目录时，不必询问或临时创建目录，直接执行：
+用户指定独立的本地原文时直接读取，不启动资料准备。首次下载和 `--refresh` 会处理当前技能关联的全部授权资料，Git 拉取会更新整个资料仓库。
+
+**限定刷新范围时**，用户只允许刷新指定知识库或文件，即使本地清单只有这些资料，也不运行可能触发首次下载的准备命令、`--refresh` 或 Git 拉取。优先使用用户提供的对应版本。确需整包更新时，说明实际范围，取得明确同意后再执行。
+
+需要本包资料时，每项写作任务读取前检查一次，同一任务内无需反复检查。默认在本技能目录运行：
 
 ```sh
 python3 scripts/prepare-materials.py
@@ -12,7 +16,7 @@ python3 scripts/prepare-materials.py
 
 同一技能在不同 AI 客户端安装也共用资料，各安装包保留各自的配置快照；旧包如引用不同来源，下次检查会要求用户确认更新，不会直接使用新来源的文件。更新或卸载技能不会自动清理资料；生成文章应保存在用户的创作项目中，不写入共享资料目录。需要独立副本时使用 --workspace。
 
-Run the script once before reading references for each new writing task, not on every continuation within that task. Without --workspace it uses ~/.seenical/materials/<skill_id>/, with a permanent server-assigned ID such as writing-123. Renaming, reinstalling, binding a LOOP or changing the API domain does not change this ID. Read only the Reference paths printed after a successful check; never invent an ID or scan other Skills.
+For bundled references, check the permitted scope before running the script once per writing task. Skip it for standalone user-provided files. Without --workspace it uses ~/.seenical/materials/<skill_id>/, with a permanent server-assigned ID such as writing-123. Renaming, reinstalling, binding a LOOP or changing the API domain does not change this ID. Read only the Reference paths printed after a successful check; never invent an ID or scan other Skills.
 
 Installations of the same scope share references, including explicit refreshes, but keep their own packaged writing settings. Updating or uninstalling a Skill does not clean up references. Save articles in the user's writing project, outside the shared reference workspace. Use --workspace for an independent copy.
 
@@ -25,6 +29,13 @@ python3 scripts/prepare-materials.py --refresh
 用户明确选择其他资料目录时，可在首次准备和后续检查／更新命令中始终追加 --workspace /path/to/dedicated-workspace。自定义目录不会自动记住，也不会迁移到默认目录；已有自定义目录时继续显式传入，不省略参数另下一个副本。写作配置变化不改变资料范围时仍可复用原目录。
 
 An explicit --workspace overrides the default for that invocation; keep passing the same path when reusing or refreshing a user-selected directory. Custom locations are not remembered or migrated automatically. Updating only the saved writing instructions does not change the material scope.
+
+## 资料变化核对
+
+- “按刚上传的价格表更新本体”“用知识库最新资料写稿”需要刷新。先遵守上方的范围限制，再沿用当前 App、会话或 LOOP 和资料工作区，直接下载用 `--refresh`，资料仓库按下方 Git 流程。普通写作、只查本体或检查一致性沿用已有资料，说明核对范围，不声称线上已更新。
+- 有可比副本时，刷新前临时记录获准核对的 Reference 相对路径和文件哈希，成功后只在同一范围比较新增、内容变化和不再列出的文件。首次准备只下载一次。没有可比清单时只报告准备结果，不推断增删。
+- 刷新失败时即使部分文件已下载，也不使用这批副本。原文不可读或指定版本尚未同步时，说明缺口，暂停依赖它的修改，不用旧版替代。
+- 只刷新时到此为止，不查站点、本体或 LOOP。用户还要求检查、写稿或维护本体时，即使没有旧清单，也用已核实的原文[核对事实和影响](ontology.md#资料与本体联动)。
 
 ## 首次凭据配置 / Credential setup
 

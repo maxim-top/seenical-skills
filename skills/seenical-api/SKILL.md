@@ -92,6 +92,9 @@ Use `seenical.knowledge.source.add` only when the user explicitly asks to add
 the website to a knowledge base. Choosing the site or asking to append the
 resulting titles to a LOOP authorizes only those steps.
 
+For local requests combining knowledge-base changes with writing or site
+ontology maintenance, follow the [material checks](references/knowledge-bases.md#local-codex).
+
 ## Local LOOP operations
 
 For local LOOP creation, scheduling, runs, generation retries, habit updates, distributing
