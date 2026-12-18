@@ -124,10 +124,13 @@ bypass a host restriction.
    text of that previously offered choice. Never treat a choice number or an
    action marker such as A/B/C as the title. A title suggestion alone is not
    permission to change the plan or run it.
-5. For local publication changes, enabling a cycle and immediate runs, follow
+5. For local publication or language changes, scheduling and immediate runs, follow
    the [local checks](references/content.md#local-codex). Send the original
-   `expected_publication` for those edits and `expected_run_revision` for a run.
-   When setting `cycle_type` to `cycle`, include `expected_publication.revision`.
+   `expected_publication` for publication, language and cycle edits, and
+   both `expected_run_revision` and `expected_reference_document_ids` for an immediate run.
+   When setting `cycle_type` to `cycle` or changing either language, include
+   `expected_publication.revision`. Resume with the reviewed `expected_revision`
+   via local `seenical.plan.schedule`. Pause with only the task ID and schedule.
    Never retry without these checks.
    Before running a plan, read its current configuration and verify that either
    `keywords` contains at least one article title or `file_list` contains an

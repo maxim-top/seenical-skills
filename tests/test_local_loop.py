@@ -29,16 +29,31 @@ class LocalLoopTest(unittest.TestCase):
         self.assertFalse(expected["additionalProperties"])
         self.assertEqual(0, expected["properties"]["revision"]["minimum"])
         cycle = params["oneOf"][2]
-        self.assertEqual("cycle", cycle["if"]["properties"]["cycle_type"]["const"])
+        checks = cycle["if"]["anyOf"]
+        self.assertEqual(["cycle_type", "article_language", "publish_language"],
+                         [check["required"][0] for check in checks])
+        self.assertEqual("cycle", checks[0]["properties"]["cycle_type"]["const"])
         self.assertEqual(["revision"], cycle["then"]["properties"]["expected_publication"]["required"])
         self.assertNotIn("expected_publication", hosted["seenical.plan.update"]["parameters"]["properties"])
         self.assertEqual("string", params["properties"]["expected_keywords"]["type"])
         self.assertNotIn("expected_keywords", hosted["seenical.plan.update"]["parameters"]["properties"])
         self.assertFalse(update["parameters"]["additionalProperties"])
 
+        schedule = local["seenical.plan.schedule"]
+        self.assertEqual(hosted["seenical.plan.schedule"]["request"], schedule["request"])
+        params = schedule["parameters"]
+        self.assertEqual("on", params["if"]["properties"]["schedule"]["const"])
+        self.assertEqual(["expected_revision"], params["then"]["required"])
+        self.assertEqual(0, params["properties"]["expected_revision"]["minimum"])
+        self.assertFalse(params["else"]["properties"]["expected_revision"])
+        self.assertNotIn("expected_revision", hosted["seenical.plan.schedule"]["parameters"]["properties"])
+
         run = local["seenical.plan.run"]
         self.assertEqual(hosted["seenical.plan.run"]["request"], run["request"])
-        self.assertEqual({"task_id", "expected_run_revision"}, set(run["parameters"]["required"]))
+        self.assertEqual({"task_id", "expected_run_revision", "expected_reference_document_ids"},
+                         set(run["parameters"]["required"]))
+        self.assertEqual("array", run["parameters"]["properties"]["expected_reference_document_ids"]["type"])
+        self.assertNotIn("expected_reference_document_ids", hosted["seenical.plan.run"]["parameters"]["properties"])
         self.assertEqual(0, run["parameters"]["properties"]["expected_run_revision"]["minimum"])
         self.assertNotIn("expected_run_revision", hosted["seenical.plan.run"]["parameters"]["properties"])
         self.assertFalse(run["parameters"]["additionalProperties"])

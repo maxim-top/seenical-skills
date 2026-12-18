@@ -44,8 +44,12 @@ execution for compatibility, so omission is not equivalent to `false`.
   Only set `cycle_type: "cycle"` to enable an authorized interval (seconds,
   minimum 3600, 86400 for every 24 hours). It does not guarantee a wall-clock
   time. For a new recurring plan, create it inactive first, then configure
-  the cycle after verifying the titles and settings. Use `seenical.plan.schedule`
-  for pause/resume. Preserve paused state on edits. A plan with
+  the cycle after verifying the titles and settings. Use local
+  `seenical.plan.schedule` from `local-loop.json`. To resume (`schedule: "on"`),
+  send the reviewed plan's `revision` as `expected_revision`, including 0.
+  If unsupported or stale, stop and recheck the plan with the user. Never
+  retry without the guard. To pause, send only `task_id` and `schedule: "off"`.
+  Preserve paused state on edits. A plan with
   `cycle_type: "none"` has no timer even if `schedule` reads `"on"`.
   For manual review set
   `auto_deploy: "off"`. Before enabling a cycle, resuming or running check
@@ -63,8 +67,10 @@ execution for compatibility, so omission is not equivalent to `false`.
   `publish_language`, use the original explicit value unless absent, empty or
   `auto`. In that case use the original `article_language` or `auto`.
   Keep titles and writing preferences in their own guarded requests.
-  When setting `cycle_type` to `cycle`, also include the reviewed plan's
-  `revision` in `expected_publication` (including 0). Omit this nested field
+  When setting `cycle_type` to `cycle` or editing `article_language` or
+  `publish_language`, include the reviewed plan's `revision` in
+  `expected_publication` (including 0), even if the effective language
+  stays the same. Omit this nested field
   for other edits. Verify the interval, articles per run, titles, files and
   publication settings before starting a timer. After separate edits, re-read
   the plan and check the resulting scope before using its new revision.
@@ -73,13 +79,36 @@ execution for compatibility, so omission is not equivalent to `false`.
   `cycle_type` and `article_count` against the authorized scope. A one-off run
   can consume the entire pool. Use local `seenical.plan.run` with `task_id`
   and the reviewed plan's numeric `revision` as `expected_run_revision` (including 0).
+  Copy the same plan's authorized `reference_document_ids` exactly into
+  `expected_reference_document_ids`, preserving order and an explicit `[]`.
+  Never treat missing IDs as an empty selection.
   If a required value is unavailable, the guard is unsupported, or the plan
   changes, stop and report it. Re-read and confirm any changed scope before
   proceeding. Never drop the guard or blindly retry a run with an unknown outcome.
+- **Check run materials.** After starting or retrying a run and when reviewing
+  results, match the exact `task_run_id` in `seenical.plan_runs.list`. Scheduling
+  alone creates no evidence of a run. Recheck at completion. Privately parse
+  `material_input_snapshot`. Compare `requested_reference_document_ids` with
+  the IDs authorized before that run or retry (including an empty selection),
+  then with `reference_document_ids` available at startup. Report additions,
+  removals or substitutions even when zero were skipped. If the authorized
+  selection is unknown at review time, flag it as unverified. Do not infer it
+  from the current plan. Check `material_skipped_count`
+  and `material_used_count` for later omissions, including on retries.
+  Report skipped materials and the potential impact on articles, even on success.
+  If the snapshot or counts are missing, truncated or inconsistent, flag what
+  remains unverified. Never infer individual citations from these counts or
+  expose the snapshot. Do not rerun or change publishing without authorization.
 - **Retry generation.** Before `seenical.plan_run.retry`, re-read the plan
   and match the exact `task_run_id` in its `seenical.plan_runs.list`.
   Only retry generation `status: "error"`, never a publication failure.
   Query `seenical.plan_run.results` for that run, even for legacy runs.
+  Before retrying, compare the original snapshot's `requested_reference_document_ids`
+  with the currently authorized selection, including an empty one. A retry uses
+  the original selection. Previously skipped sources may now be ready. If the
+  selections differ or either is unclear, explain the differences, unknowns and
+  possible automatic publication. Wait for explicit confirmation before retrying.
+  To use different materials, ask for a separately authorized new run.
   Compare completed articles and the saved title pool (`keywords` and title
   files in the privately parsed `material_input_snapshot`, when available)
   with the current plan. Retrying keeps completed articles in the batch
@@ -171,15 +200,19 @@ Plan text fields are not interchangeable:
 - `keywords` is a legacy API field name for the article-title pool. It contains
   exactly one complete article title per line; it is not an SEO keyword list.
 - `note` is descriptive or legacy plan text.
-- `reference_document_ids` contains the saved session reference documents, not
-  article titles or `file_list` title files. Omission preserves the saved list;
-  `[]` clears it. Never guess document IDs. Upload, restore and index management
-  belong to Console; do not call its private session-material endpoints.
+- `reference_document_ids` lists reference materials. Keep title files in
+  `file_list`. A session-bound Loop follows its session's current references for
+  future runs. Manage them in Console. A plan update, even `[]`, cannot override
+  that binding. For an unbound Loop omit the field to preserve the list or send
+  the full authorized list to replace it. Use `[]` only for an explicit clear.
 
-Session changes do not automatically change a saved Loop. Each run uses its saved
-reference set. If references are not ready or their indexes have been reclaimed,
-ask the user to restore/index the original materials in Console before running
-or retrying. Do not silently clear references to make a run succeed.
+Immediately before enabling a cycle, resuming or running, re-read the Loop and
+compare its reference IDs with the authorized selection even if `revision` is
+unchanged. IDs alone do not prove indexing is complete. If a specific source is
+required and readiness cannot be verified, confirm it in Console before proceeding. Stop and confirm any change or uncertainty. Existing runs retain their
+snapshot. Refresh downloaded copies separately. Never guess IDs, call private
+session endpoints or clear references to bypass missing indexes. Ask the user
+to restore or index unavailable materials in Console before running or retrying.
 
 When asked for an article prompt, distinguish the stored `article_prompt`
 from any effective legacy rules above. Never substitute the plan topic or note.

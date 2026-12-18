@@ -18,7 +18,7 @@
             "site_id_list": {"type": "array", "items": {"type": ["string", "integer"]}},
             "target_dir": {"type": "string"},
             "publish_language": {"type": "string"},
-            "revision": {"type": "integer", "minimum": 0, "description": "Only when setting cycle_type to cycle. Use the original plan revision, including 0."}
+            "revision": {"type": "integer", "minimum": 0, "description": "Required when setting cycle_type to cycle or editing either language. Use the original plan revision, including 0."}
           },
           "required": ["auto_deploy", "site_id_list", "target_dir", "publish_language"],
           "additionalProperties": false
@@ -34,7 +34,11 @@
         {"required": ["task_id", "article_prompt", "expected_article_prompt"], "maxProperties": 3},
         {"required": ["task_id", "keywords", "expected_keywords"], "maxProperties": 3},
         {"required": ["task_id", "expected_publication"], "minProperties": 3,
-         "if": {"required": ["cycle_type"], "properties": {"cycle_type": {"const": "cycle"}}},
+         "if": {"anyOf": [
+           {"required": ["cycle_type"], "properties": {"cycle_type": {"const": "cycle"}}},
+           {"required": ["article_language"]},
+           {"required": ["publish_language"]}
+         ]},
          "then": {"properties": {"expected_publication": {"required": ["revision"]}}},
          "else": {"properties": {"expected_publication": {"properties": {"revision": false}}}},
          "properties": {"keywords": false, "expected_keywords": false, "article_prompt": false, "expected_article_prompt": false}}
@@ -43,13 +47,30 @@
       "result_fields": ["id", "changed_fields"]
     },
     {
+      "tool_id": "seenical.plan.schedule", "version": 1,
+      "description": "Local HTTP only. Resume at the reviewed revision. Pausing needs no revision.",
+      "risk": "write",
+      "parameters": {"type": "object", "properties": {
+        "task_id": {"type": "string"},
+        "schedule": {"enum": ["on", "off"]},
+        "expected_revision": {"type": "integer", "minimum": 0}
+      }, "required": ["task_id", "schedule"], "additionalProperties": false,
+        "if": {"properties": {"schedule": {"const": "on"}}},
+        "then": {"required": ["expected_revision"]},
+        "else": {"properties": {"expected_revision": false}}
+      },
+      "request": {"method": "POST", "path": "/app/grow_ai/set_task_schedule", "arguments": "body"},
+      "result_fields": ["task_id", "schedule"]
+    },
+    {
       "tool_id": "seenical.plan.run", "version": 1,
-      "description": "Local HTTP only. Start the approved batch only at the reviewed plan revision.",
+      "description": "Local HTTP only. Start the approved batch only with the reviewed revision and reference IDs.",
       "risk": "execute",
       "parameters": {"type": "object", "properties": {
         "task_id": {"type": "string"},
-        "expected_run_revision": {"type": "integer", "minimum": 0}
-      }, "required": ["task_id", "expected_run_revision"], "additionalProperties": false},
+        "expected_run_revision": {"type": "integer", "minimum": 0},
+        "expected_reference_document_ids": {"type": "array", "items": {"type": "string"}, "maxItems": 500, "description": "Copy the reviewed reference_document_ids exactly, including an empty list."}
+      }, "required": ["task_id", "expected_run_revision", "expected_reference_document_ids"], "additionalProperties": false},
       "request": {"method": "POST", "path": "/app/grow_ai/run_task", "arguments": "body"},
       "result_fields": ["task_id", "task_run_id", "status"]
     },
