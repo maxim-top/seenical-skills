@@ -20,6 +20,26 @@ execution for compatibility, so omission is not equivalent to `false`.
   sources. Reuse verified `reference_document_ids` only within the authorized
   App and Agent. Local documents do not become server inputs automatically.
   Read back the returned ID and settings before any separate action.
+- **LOOP facts.** Check pending and new titles before dispatch, enabling or
+  resuming a schedule, or running now. Only live Seenical runs and schedules
+  targeting one standard hosted GitBook site can load the index automatically.
+  Verify the bound public repository and root project. Multiple sites, custom
+  repositories, subdirectory projects and dry runs use the original workflow.
+  Do not assume ingestion when the configuration is unknown.
+  Use the writing Skill's LOOP checks. `_ontology/index.json` must be strict
+  UTF-8 JSON without a BOM, with an `entities` array in the root object. A missing
+  index, empty array or absent publication language leaves the workflow intact.
+  An explicit `null` language page is invalid. Verify public visibility, facts
+  and source Blob SHA per entity, even on shared pages. LOOP does not read
+  article bodies. Follow the writing Skill's `ontology.md` section “LOOP 事实长度”.
+  Count all eligible facts in the publication language as a list of `source`,
+  localized `name` (fallback string ID), localized `aliases` (default `[]`) and
+  `facts` using Python `len(json.dumps(catalog, ensure_ascii=False))` with default
+  spacing. Above 2700 the whole list is omitted. Names alone cannot substantiate a price.
+  Hold unverified pricing titles. Do not dispatch them or enable, resume or
+  start a plan containing them. Report affected titles in active plans without
+  pausing or rerunning them. Never rewrite a pool or migrate an index without
+  authorization.
 - **Scheduling.** A recurring plan can start even with `run_immediately: false`.
   Only set `cycle_type: "cycle"` to enable an authorized interval (seconds,
   minimum 3600, 86400 for every 24 hours). It does not guarantee a wall-clock
@@ -66,7 +86,12 @@ execution for compatibility, so omission is not equivalent to `false`.
   even if their titles were removed. If titles were removed or scope is
   uncertain, list existing articles separately from possible additions,
   flag unknowns and explain that the entire batch may publish automatically.
-  Wait for confirmation of that scope before retrying. Do not start a new run instead.
+  Wait for confirmation of that scope before retrying. Never silently substitute a new run.
+  A retry keeps the pinned commit. If its index is confirmed corrupt, explain
+  why retrying cannot pick up a fix and skip the retry. A read failure alone
+  does not establish corruption. Verify the fix on the release branch, review
+  completed articles, current titles and automatic publication scope, then
+  require explicit authorization for a new run and apply the immediate-run guards.
 - **Save habits.** Read the [effective writing rules](#effective-writing-rules)
   fresh. Show the target and merged text and wait for confirmation. Use
   local `seenical.plan.update` with only `task_id`, the new `article_prompt`
