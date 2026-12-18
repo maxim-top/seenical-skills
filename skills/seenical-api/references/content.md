@@ -30,9 +30,11 @@ execution for compatibility, so omission is not equivalent to `false`.
   UTF-8 JSON without a BOM, with an `entities` array in the root object. A missing
   index, empty array or absent publication language leaves the workflow intact.
   An explicit `null` language page is invalid. Verify public visibility, facts
-  and source Blob SHA per entity, even on shared pages. LOOP does not read
-  article bodies. Follow the writing Skill's `ontology.md` section “LOOP 事实长度”.
-  Count all eligible facts in the publication language as a list of `source`,
+  and source Blob SHA per entity, even on shared pages. Run full structural,
+  version and visibility checks locally. Review changed or unverified evidence
+  and all facts sharing a changed source.
+  LOOP does not read article bodies. Follow the writing Skill's `ontology.md` section “LOOP 事实长度”.
+  Count all eligible facts in the publication language locally as a list of `source`,
   localized `name` (fallback string ID), localized `aliases` (default `[]`) and
   `facts` using Python `len(json.dumps(catalog, ensure_ascii=False))` with default
   spacing. Above 2700 the whole list is omitted. Names alone cannot substantiate a price.

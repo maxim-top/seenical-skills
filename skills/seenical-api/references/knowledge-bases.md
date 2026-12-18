@@ -27,6 +27,7 @@ import does not prove the local original or site is up to date.
 
 For a refresh alone, report the result and any verifiable changes, then stop.
 For requested comparisons, writing or ontology maintenance, follow the writing
-Skill's `ontology.md` using authorized originals. Report missing sources or
-access. Checks are read-only. Apply only requested edits and publish with
-explicit authorization.
+Skill's `ontology.md` using authorized originals. Review changes and
+unverified evidence incrementally. Report related articles without editing
+them unless authorized. Report missing sources or access. Checks are read-only.
+Apply only requested edits and publish with explicit authorization.
