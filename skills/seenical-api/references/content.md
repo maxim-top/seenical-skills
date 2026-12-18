@@ -40,7 +40,12 @@ execution for compatibility, so omission is not equivalent to `false`.
   An explicit `null` language page is invalid. Verify public visibility, facts
   and source Blob SHA per entity, even on shared pages. Run full structural,
   version and visibility checks locally. Review changed or unverified evidence
-  and all facts sharing a changed source.
+  and all facts sharing a changed source. Follow the writing Skill's “增量维护”
+  and “本地审核记录” rules. The writing Skill can record a verified local commit
+  before push or merge. Preserve full reviews per language when recording partial
+  ones. Reuse only covered paths from verified ancestors of the candidate
+  (including itself). API actions and deployment receipts alone never establish
+  a baseline. Keep records local.
   LOOP does not read article bodies. Follow the writing Skill's `ontology.md` section “LOOP 事实长度”.
   Count all eligible facts in the publication language locally as a list of `source`,
   localized `name` (fallback string ID), localized `aliases` (default `[]`) and
