@@ -26,7 +26,15 @@ execution for compatibility, so omission is not equivalent to `false`.
   Verify the bound public repository and root project. Multiple sites, custom
   repositories, subdirectory projects and dry runs use the original workflow.
   Do not assume ingestion when the configuration is unknown.
-  Use the writing Skill's LOOP checks. `_ontology/index.json` must be strict
+  Use the writing Skill's LOOP checks on the release branch for new runs.
+  Before publishing local site changes, check the final candidate after repairs,
+  even for navigation-only edits. Recheck if it changes. Limit each Git blob
+  to 1 MiB (1,048,576 bytes). Check the index first, then the language SUMMARY
+  and existing root ignore files only if that language has sources.
+  Oversize files stop new batches before title selection, regardless of topic.
+  Report paths, sizes, affected plans and languages. Ask before publishing
+  despite the impact. Do not start or resume affected plans on that version,
+  pause existing schedules or drop data to fit. `_ontology/index.json` must be strict
   UTF-8 JSON without a BOM, with an `entities` array in the root object. A missing
   index, empty array or absent publication language leaves the workflow intact.
   An explicit `null` language page is invalid. Verify public visibility, facts
