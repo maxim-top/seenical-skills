@@ -20,6 +20,17 @@ execution for compatibility, so omission is not equivalent to `false`.
   sources. Reuse verified `reference_document_ids` only within the authorized
   App and Agent. Local documents do not become server inputs automatically.
   Read back the returned ID and settings before any separate action.
+- **Site publication.** Check the target `SUMMARY.md` in Git blob bytes for
+  every site, including custom repositories, subdirectories and sites with
+  no index or no sources in that language. Check the final candidate after
+  repairs, even for navigation-only edits. Recheck if it changes. Connector
+  auto-publish, previews and manual replays require both the original and
+  final SUMMARY after additions and archiving to fit within 4 MiB (4,194,304
+  bytes). If oversized, report the path, size and affected languages and
+  plans. Reduce the SUMMARY before retrying through Connector. Before
+  publishing an oversized candidate directly via Git, explain the impact on
+  later Connector publishing and LOOP runs and get explicit confirmation.
+  Never silently drop entries to fit.
 - **LOOP facts.** Check pending and new titles before dispatch, enabling or
   resuming a schedule, or running now. Only live Seenical runs and schedules
   targeting one standard hosted GitBook site can load the index automatically.
@@ -27,14 +38,14 @@ execution for compatibility, so omission is not equivalent to `false`.
   repositories, subdirectory projects and dry runs use the original workflow.
   Do not assume ingestion when the configuration is unknown.
   Use the writing Skill's LOOP checks on the release branch for new runs.
-  Before publishing local site changes, check the final candidate after repairs,
-  even for navigation-only edits. Recheck if it changes. Check the index first,
-  then the language SUMMARY and existing root ignore files only if that
-  language has sources. Use Git blob sizes. The index and SUMMARY each allow
-  4 MiB (4,194,304 bytes). Each ignore file still allows 1 MiB (1,048,576 bytes).
-  Older Connectors cap all of these at 1 MiB. Flag the compatibility risk
+  For ingestion, check the release branch or final publication candidate.
+  Check the index if present, even if the language is absent. Only when that
+  language has sources does ingestion also need its SUMMARY and existing
+  root ignore files. Use Git blob sizes. The index and SUMMARY each allow
+  4 MiB. Each ignore file allows 1 MiB (1,048,576 bytes).
+  Older Connectors cap ingestion at 1 MiB per file. Flag the compatibility risk
   above 1 MiB when the deployed version is unknown.
-  Oversize files stop new batches before title selection, regardless of topic.
+  Oversized files required for ingestion stop new batches before title selection, regardless of topic.
   Report paths, sizes, affected plans and languages. Ask before publishing
   despite the impact. Do not start or resume affected plans on that version,
   pause existing schedules or drop data to fit. `_ontology/index.json` must be strict
