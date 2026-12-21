@@ -62,7 +62,12 @@ def verify_repository(root, target):
         raise NavigationError('未知提交方式 / Unknown publishing mode')
 
 
-LINK = re.compile(r'^( *)([*-])\s+\[(.+)\]\((.+)\)\s*$')
+# Match the first direct link like Connector. Keep titles and comments in the raw line.
+LINK = re.compile(
+    r'([ \t]*)((?:[*+-]|\d+\.)[ \t]+\[((?:\\.|[^\[\]\\]|\[[^\[\]]*\](?!\())+)\]\(\s*)'
+    r"""(<[^<>]+>|[^()]+?)((?:[ \t]+(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'))?"""
+    r'\s*(?<!\\)\).*)')
+LEGACY_LINK = re.compile(r'^( *)((?:[*+-]|\d+\.))\s+\[(.+)\]\((.+)\)\s*$')
 
 
 def valid_destination(link):
@@ -86,9 +91,10 @@ def valid_destination(link):
 
 
 def node(line):
-    match = LINK.fullmatch(line.partition('<!--')[0])
+    body = line.partition('<!--')[0]
+    match = LINK.fullmatch(body) or LEGACY_LINK.fullmatch(body)
     if not match:
-        if re.match(r'^\s*[*-]\s+\[', line):
+        if re.match(r'^\s*(?:[*+-]|\d+\.)\s+\[', line):
             raise NavigationError('无法解析目录链接，请先整理该行 / Unsupported navigation link; simplify it first')
         group = re.match(r'^( *)(?:[*+-]|\d+\.)\s+', line)
         return {'raw': line, 'indent': len(group[1])} if group else {'raw': line}
