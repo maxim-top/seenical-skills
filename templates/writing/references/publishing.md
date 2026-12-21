@@ -78,6 +78,13 @@ python3 scripts/update-navigation.py --repository <文章仓库> --site-id <站�
 - 已有 `llms.txt` 时，同步本次变更影响的标题、摘要、链接和分组，保留手写说明、其他语言和有效的 MCP 指引。用户要求创建或需要自定义导航时，根据公开页面生成，按栏目组织链接并标明语言。只有核实真实服务和公开清单后才加入 MCP 入口。
 - 没有自定义需求且模板能生成基础导航时，保留自动生成方式，避免新增静态文件后导航停止更新。核对发布包中的 `llms.txt`、`sitemap.xml` 和页面 JSON-LD 与实际公开网址一致。不在源码仓库重复维护模板生成的页面和站点地图。
 
+## 托管 MCP
+
+- 发布文章不会开启 MCP。由管理员在 Console「站点设置 → 发布与托管」预览并确认语言和栏目。缩小范围、关闭也在这里操作。不要把管理令牌放入 MCP 客户端或公开文件。
+- 需要供 MCP 查询时，仅为本次涉及的公开事实维护 `entities[].pages[语言]` 的 `source`、以斜杠开头的实际站内 `url`、带适用条件的 `facts` 和原文 `source_blob_sha`。只有公开索引和来源与成功部署版本一致、正式文章可匿名读取时才能引用。无匹配不跨语言或栏目补答。
+- 排查 MCP 无结果时，核对正式页 Article JSON-LD 的 `version` 是否为 `git-blob:` 加本条 `source_blob_sha`。网页仍是旧版时等待部署和缓存刷新。旧八目录模板缺少标识时，需先更新模板的 `scripts/machine_index.py` 再发布，不能手工伪造版本或用临时访问凭据验证。某条依据失效不影响其他有效条目。
+- 管理员提供该站 Console 复制的地址后，通过 Streamable HTTP 匿名连接，核对 `tools/list` 的范围，用 `search_public_knowledge` 传 `language`、实体关键词 `query` 和可选 `section`，核实事实、版本及正式链接。只有明确要求公开入口且验证成功时，才在 `.well-known/mcp.json` 或 `llms.txt` 中公布地址。服务关闭后按授权清理旧指引，静态文件本身不能开关服务。
+
 ## 何时可以报告上线
 
 1. **确认提交**　直发用实际推送到发布分支的完整 SHA。PR 未合并时报告待合并或已关闭，合并后用目标分支上的实际合并结果。按仓库、分支和 SHA 查 GitHub Actions 的 push 构建及 Release。PR 预览、构建成功、已请求部署都不能单独证明上线。普通 Git 提交不调用 LOOP 部署工具。

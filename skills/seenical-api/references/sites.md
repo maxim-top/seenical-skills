@@ -4,6 +4,19 @@ Site updates expose non-sensitive presentation, SEO, language and delivery
 settings. Git, CDN, search-engine and deployment credentials are configured
 through Console pages.
 
+## Hosted MCP
+
+Console admins manage anonymous read access under Site settings → Publishing.
+Site creation, configuration and publishing do not enable it. Do not use a
+management token for MCP or try to change access through a site update.
+Use the URL copied from that site's Console with Streamable HTTP. Check the
+scope in `tools/list` and call `search_public_knowledge` with `language`,
+`query` (entity keywords) and optional `section`. Cite only returned evidence,
+including conditions, version and public URL. Older sites need a template
+that emits the source Git blob in Article JSON-LD and a fresh deployment.
+Never substitute a different
+language or section when no evidence is available.
+
 ## Local site writes
 
 Use `seenical.site.list` in the current App to check for duplicates or identify
