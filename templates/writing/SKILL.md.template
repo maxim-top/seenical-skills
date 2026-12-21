@@ -38,6 +38,7 @@ description: {{description}}
 | 初始化、纠错、合并、停用、导入或重建本体 | 按[本体维护](references/ontology.md)检查证据并维护三个文件，可单独完成。先定位影响，按授权修改，不借机重写其他文章。 |
 | 写一篇、改几篇、续稿或关联改价 | 先查本体和原文，按[八栏目写作](references/writing.md)归类，读取[本地写作偏好](references/workspace.md#本地写作偏好)后再动笔。按[本体维护](references/ontology.md)核对变化并同步公开条目。只写草稿时保留在本地。 |
 | 批量改稿、迁移、下线、恢复，或接着处理上次未完成的文章 | 按[批量维护](references/publishing.md#批量维护)逐篇核对范围。中断后先[核对进度](references/publishing.md#发布排查与续查)，只续做已确认未完成且本次获准的步骤。 |
+| 接入或测试托管 MCP、公布或撤下发现入口、核对授权变化 | 先读[托管 MCP](references/publishing.md#托管-mcp)。匿名查询无需管理凭据。分清服务授权、客户端连接和网站公告。 |
 | 同步、调整导航或排序、维护 `llms.txt`、修复构建问题、发布或下线文章、查上次是否上线 | 按[同步与发布](references/publishing.md)执行对应部分。发布前自动修复并复验选定内容。单独修复停在本地，仅同步时不改内容，查进度只读。 |
 
 ## 工作边界

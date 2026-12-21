@@ -1,6 +1,6 @@
 ---
 name: seenical-api
-description: Use the Seenical API to manage Agents, knowledge bases, Loops, content previews, sites, and deployments when a user asks to inspect or change Seenical data through conversation.
+description: Use the Seenical API to manage Agents, knowledge bases, Loops, content previews, sites, and deployments when a user asks to inspect or change Seenical data through conversation. Also use for anonymous access to a Seenical site’s hosted MCP.
 ---
 
 # 知见API
@@ -11,6 +11,10 @@ plugins, knowledge bases, content plans, sites and publishing. Tool schemas
 exposed by the host are authoritative for execution. When the host does not
 expose named tools but provides a compatible authenticated Butler API runtime,
 use the canonical API catalog below to discover the available calls.
+
+For public Seenical MCP discovery or queries, go directly to
+[Hosted MCP](references/sites.md#hosted-mcp). This anonymous service is separate
+from Butler. The catalog and authentication requirements below apply to Butler only.
 
 ## API catalog
 
