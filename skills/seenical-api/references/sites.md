@@ -6,7 +6,7 @@ through Console pages.
 
 ## Hosted MCP
 
-- Only Console admins manage access under Site settings → Publishing. Creating,
+- Only Console admins manage access under Site settings → Public MCP. Creating,
   editing or publishing a site does not enable MCP. Never use a site update or
   a management token for this. Removing a discovery link cannot revoke access.
   Only standard hosted GitBook sites at the repository root qualify. All selected
